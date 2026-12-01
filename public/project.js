@@ -27,11 +27,12 @@ function renderList(container, items, ordered = false) {
 }
 
 function renderProject(project) {
-  document.title = `${project.title} | Kausar Patherya`;
+  const pageTitle = project.paperTitle || project.title;
+  document.title = `${pageTitle} | Kausar Patherya`;
   document.querySelector('meta[name="description"]').content = project.summary;
   document.querySelector("#project-eyebrow").textContent = project.eyebrow;
   document.querySelector("#project-status").textContent = project.status;
-  document.querySelector("#project-title").textContent = project.title;
+  document.querySelector("#project-title").textContent = pageTitle;
   document.querySelector("#project-headline").textContent = project.headline;
   document.querySelector("#project-summary").textContent = project.summary;
   const collaborators = document.querySelector("#project-collaborators");

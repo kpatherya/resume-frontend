@@ -6,6 +6,12 @@
   "eyebrow": "Robot learning",
   "headline": "Automated curriculum selection through a teacher-student loop",
   "summary": "AutoCaLC uses a Q-learning teacher with UCB exploration to sequence interventions for a PPO student, updating the curriculum from validation learning-progress rewards. Architecture, Q-table, and benchmark visualizations make the training process inspectable.",
+  "authors": [
+    "Kausar Patherya",
+    "Batuhan Altundas",
+    "Yu Wang",
+    "Idris Wibowo"
+  ],
   "collaborators": [
     "Batuhan Altundas",
     "Yu Wang",

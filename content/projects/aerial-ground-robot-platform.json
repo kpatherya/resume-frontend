@@ -6,6 +6,14 @@
   "eyebrow": "Robotics systems integration",
   "headline": "Reproducible visual-inertial mapping workflows",
   "summary": "A systems integration contribution for aerial-ground robotics research, built around ROS 2, VINS, RealSense depth conversion, point clouds, and OctoMap. The project emphasizes validated integration, architecture, provenance, and reproducibility rather than upstream algorithm authorship.",
+  "authors": [
+    "Sandilya Sai Garimella",
+    "Kausar Patherya",
+    "Lucas Trujillo",
+    "Xinyi Wei",
+    "Zeina Rmaile",
+    "Ethan Kim"
+  ],
   "collaborators": [
     "Sandilya Sai Garimella",
     "Ethan Kim",

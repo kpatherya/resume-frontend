@@ -49,6 +49,19 @@ function renderThemes(themes) {
   });
 }
 
+function renderAuthors(authors) {
+  const list = createElement("p", "project-authors");
+  authors.forEach((author, index) => {
+    if (index > 0) list.append(document.createTextNode(", "));
+    if (author === "Kausar Patherya") {
+      list.append(createElement("strong", "", author));
+    } else {
+      list.append(document.createTextNode(author));
+    }
+  });
+  return list;
+}
+
 function hasHighlightActions(project) {
   const labels = new Set(["project page", ...project.actions.map((action) => action.label)]);
   return HIGHLIGHT_ACTION_LABELS.every((label) => labels.has(label));
@@ -83,10 +96,14 @@ function renderProjectCard(project) {
   titleLink.target = "_blank";
   titleLink.rel = "noopener noreferrer";
   heading.append(titleLink);
+  if (project.isNew) heading.append(createElement("span", "new-tag", "New"));
 
   body.append(
     meta,
     heading,
+  );
+  if (project.authors?.length) body.append(renderAuthors(project.authors));
+  body.append(
     createElement("p", "project-headline", project.headline),
     createElement("p", "project-summary", project.summary),
   );

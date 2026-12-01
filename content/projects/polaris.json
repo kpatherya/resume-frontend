@@ -6,6 +6,11 @@
   "eyebrow": "Vision-language systems",
   "headline": "Matching landmarks across seasonal change",
   "summary": "POLARIS is a staged vision-language pipeline for cross-temporal landmark matching. It combines object detection, semantic enrichment, depth consistency, and geometric verification, with comparison images and experiment outputs that expose each stage of the workflow.",
+  "authors": [
+    "Kausar Patherya",
+    "Samuel Ibidapo",
+    "Jacob Blevins"
+  ],
   "collaborators": [
     "Samuel Ibidapo",
     "Jacob Blevins",

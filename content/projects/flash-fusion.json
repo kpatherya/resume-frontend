@@ -1,29 +1,36 @@
 {
   "slug": "flash-fusion",
   "tier": "featured",
-  "status": "Active research",
+  "status": "In submission",
   "title": "Flash-Fusion",
+  "paperTitle": "Flash-Fusion: Fast, Expressive Queries over Sensor Streams with LLMs",
+  "isNew": true,
   "eyebrow": "Reliable AI systems",
-  "headline": "Structured natural-language analysis for IoT sensor streams",
-  "summary": "Flash-Fusion turns natural-language requests over sensor data into typed plans, validates them against schemas, and executes deterministic operators. Its benchmark artifacts, inspection traces, and reusable query pipeline support paper-oriented research on low-latency, auditable sensor analysis.",
+  "headline": "Fast, expressive natural-language queries over IoT sensor streams",
+  "summary": "Flash-Fusion is an agentic framework for natural-language queries over tabular IoT data. It builds typed plans from supported sensor operations, validates them before execution, and reuses validated plans through a cache. Across human activity recognition, ECG monitoring, and vehicular telematics, it reaches 92.2% query accuracy versus 76.1% for ReAct, with 7x lower latency and 5x fewer tokens.",
+  "authors": [
+    "Kausar Patherya",
+    "Ashutosh Dhekne",
+    "Francisco Romero"
+  ],
   "collaborators": [
     "Ashutosh Dhekne",
     "Francisco Romero"
   ],
-  "problem": "Natural-language analysis over IoT streams must translate open-ended requests into bounded data operations without losing reproducibility or inspection context.",
-  "contribution": "A reusable route, plan, validate, execute, and inspect pipeline with typed schemas, deterministic pandas operators, and an optional skeleton-cache path.",
+  "problem": "Raw IoT telemetry is too large and costly to send directly to language models. Existing approaches based on lossy summaries or unconstrained code can produce expensive, unverified results, and errors in multi-step queries can compound.",
+  "contribution": "An agentic query framework that composes typed, domain-specific operator plans, validates operator names, parameters, types, and referenced columns before execution, and reuses validated plans by adapting their parameters for compatible queries.",
   "pipeline": [
-    "Route the request into a supported analysis path.",
-    "Create a closed-vocabulary typed plan.",
-    "Validate the plan against data and operation schemas.",
-    "Execute deterministic operators and retain an inspection trace."
+    "Identify the data fields and supported derivations that can answer a natural-language query.",
+    "Construct a plan from typed, domain-specific operators.",
+    "Validate operator names, required parameters, types, and referenced columns.",
+    "Execute predefined operators; retrieve and adapt a cached validated plan when available."
   ],
   "evidence": [
-    "Benchmark driver and output conventions in run_benchmark.sh.",
-    "Committed benchmark artifacts under results/.",
-    "Public preprint and hosted research demo."
+    "Evaluation across human activity recognition, ECG monitoring, and vehicular telematics.",
+    "92.2% query accuracy versus 76.1% for the strongest baseline, ReAct.",
+    "Queries complete 7x faster while consuming 5x fewer tokens; plan reuse lowers query cost by 2.1x versus planning from scratch."
   ],
-  "limitations": "This is active research. The public demo and committed benchmark artifacts reflect the current prototype and may change as evaluation continues.",
+  "limitations": "This is an active research prototype under submission. Queries are limited to the data fields and operators supported by the framework, and plan-cache reuse depends on finding a compatible validated plan.",
   "image": {
     "src": "/assets/flash/flash-canva-gen.gif",
     "alt": "Flash-Fusion architecture showing the sensor query planning and execution workflow"

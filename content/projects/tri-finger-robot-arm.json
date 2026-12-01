@@ -6,6 +6,12 @@
   "eyebrow": "Robot learning",
   "headline": "Deep reinforcement learning for visual pick-and-place manipulation",
   "summary": "This project compares A2C, DQN, PPO, and SAC for Kuka pick-and-place manipulation in PyBullet. The agents learn from 48 by 48 RGB observations and are evaluated around sample efficiency, policy stability, and task completion.",
+  "authors": [
+    "Arjun Bansal",
+    "Kausar Patherya",
+    "Ruchi Patel",
+    "Ayushi Rajpoot"
+  ],
   "collaborators": [
     "Arjun Bansal",
     "Ruchi Patel",

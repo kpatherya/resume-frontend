@@ -6,6 +6,12 @@
   "eyebrow": "Human-centered sensing",
   "headline": "Posture awareness for everyday work",
   "summary": "SIT-UP uses front- and side-camera posture signals to log seated posture and prototype interventions such as audio, vibration, and desk-adjustment prompts. The project connects MediaPipe-based sensing with questionnaire, logging, and intervention-analysis artifacts.",
+  "authors": [
+    "Rishabh Goel",
+    "Kausar Patherya",
+    "Anwesha Gorantla",
+    "Justin Wit"
+  ],
   "collaborators": [
     "Rishabh Goel",
     "Anwesha Gorantla",

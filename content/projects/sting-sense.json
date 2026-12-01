@@ -6,6 +6,13 @@
   "eyebrow": "Transportation sensing",
   "headline": "Bus telemetry for route and congestion analysis",
   "summary": "Sting-Sense turns bus GPS and IMU data into route-level views of road quality and congestion. Its Streamlit and Folium workflow connects collected route data, traffic categorization, and interactive maps for transit-focused analysis.",
+  "authors": [
+    "Kausar Patherya",
+    "Yu Wang",
+    "Drumil Deliwala",
+    "Ashutosh Dhekne",
+    "Francisco Romero"
+  ],
   "collaborators": [
     "Yu Wang",
     "Drumil Deliwala",
