@@ -26,6 +26,14 @@ independent branches and merged into `main` in any order without conflicts.
 ./tools/revise.sh sync             # rebase onto the latest main if it has moved
 ```
 
+If you serve `public/` yourself instead of using `preview`, rebuild the manifest
+after every edit to `content/`, or your changes won't show up:
+
+```bash
+python3 tools/build_manifest.py    # add --check to validate without writing
+cd public && python3 -m http.server 8765
+```
+
 `.github/workflows/validate.yml` runs on every `kausar/**` push and every PR into
 `main`. It validates the manifest sources and fails a revision branch that edits
 another project's file. Merging the PR triggers `Upload Website`, which rebuilds
