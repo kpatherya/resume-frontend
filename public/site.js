@@ -1,5 +1,8 @@
 const MANIFEST_URL = "/data/project-manifest.json";
 const HIGHLIGHT_ACTION_LABELS = ["project page", "arXiV", "code", "demo", "blog"];
+const NEWS_INITIAL_SHOW = 5;
+const NEWS_SHOW_MORE = 10;
+const NEWS_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function createElement(tagName, className, text) {
   const element = document.createElement(tagName);
@@ -47,6 +50,60 @@ function renderThemes(themes) {
     );
     container.append(article);
   });
+}
+
+function renderNews(news) {
+  const container = document.querySelector("#news-content");
+  const list = createElement("ol", "news-timeline");
+  list.id = "news-timeline";
+  const more = createElement("button", "news-more", "Read more news");
+  more.type = "button";
+  more.setAttribute("aria-controls", list.id);
+  let visibleCount = 0;
+
+  function showNext(count, moveFocus = false) {
+    const end = Math.min(visibleCount + count, news.length);
+    let firstAdded;
+    for (let i = visibleCount; i < end; i += 1) {
+      const item = news[i];
+      const [year, month] = item.date.split("-");
+      const row = createElement("li", "news-row");
+      const date = createElement("time", "news-date");
+      date.dateTime = item.date;
+      date.append(
+        createElement("span", "news-year", year),
+        document.createTextNode(" "),
+        createElement("span", "news-month", NEWS_MONTHS[Number(month) - 1]),
+      );
+      const body = createElement("p", "news-body");
+      item.content.forEach((fragment) => {
+        let content = fragment.url
+          ? createAction({ label: fragment.text, url: fragment.url }, "Latest News", "news-inline-link")
+          : document.createTextNode(fragment.text);
+        if (fragment.emphasis) {
+          const emphasized = createElement("em");
+          emphasized.append(content);
+          content = emphasized;
+        }
+        body.append(content);
+      });
+      row.append(date, body);
+      list.append(row);
+      if (!firstAdded) firstAdded = row;
+    }
+    visibleCount = end;
+    const hasMore = visibleCount < news.length;
+    list.classList.toggle("has-more", hasMore);
+    more.hidden = !hasMore;
+    if (moveFocus && firstAdded) {
+      firstAdded.tabIndex = -1;
+      firstAdded.focus();
+    }
+  }
+
+  more.addEventListener("click", () => showNext(NEWS_SHOW_MORE, true));
+  container.append(list, more);
+  showNext(NEWS_INITIAL_SHOW);
 }
 
 function renderAuthors(authors) {
@@ -129,6 +186,9 @@ function renderProjects(projects) {
 function renderLoadError() {
   const message = createElement("p", "load-error", "The project catalog could not be loaded. Please refresh the page.");
   document.querySelector("#featured-projects").replaceChildren(message);
+  document.querySelector("#news-content").replaceChildren(
+    createElement("p", "load-error", "The latest news could not be loaded. Please refresh the page."),
+  );
 }
 
 async function initializePortfolio() {
@@ -138,6 +198,7 @@ async function initializePortfolio() {
     const manifest = await response.json();
     renderHero(manifest.site);
     renderThemes(manifest.researchThemes);
+    renderNews(manifest.news);
     renderProjects(manifest.projects);
   } catch (error) {
     console.error(error);

@@ -48,6 +48,65 @@
       "description": "The work does not end with a publication. It lives on through live prototypes."
     }
   ],
+  "news": [
+    {
+      "date": "2026-11",
+      "content": [
+        { "text": "We posted a revised Flash-Fusion preprint on arXiv. Flash-Fusion makes it possible to ask natural-language questions about sensor streams without feeding raw sensor data into an LLM. " },
+        { "text": "arXiv", "url": "https://arxiv.org/abs/2511.11885" }
+      ]
+    },
+    {
+      "date": "2026-10",
+      "content": [
+        { "text": "My contribution to TokenSmith, a study tool that runs language models locally, was merged. (" },
+        { "text": "PR #156", "url": "https://github.com/georgia-tech-db/TokenSmith/pull/156" },
+        { "text": ") " }
+      ]
+    },
+    {
+      "date": "2026-09",
+      "content": [
+        { "text": "I gave a talk at the DSA meeting on Flash-Fusion, focusing on how it reuses query plans to answer questions about sensor data faster. (" },
+        { "text": "Slides", "url": "https://tinyurl.com/kausar-dsa-preso-f26" },
+        { "text": ")" }
+      ]
+    },
+    {
+      "date": "2026-08",
+      "content": [
+        { "text": "I joined researchers and practitioners in San Francisco for the " },
+        { "text": "RDI Agentic AI Summit", "url": "https://rdi.berkeley.edu/events/agentic-ai-summit-2026" },
+        { "text": "." }
+      ]
+    },
+    {
+      "date": "2026-05",
+      "content": [
+        { "text": "I was offered a TA role for Machine Learning in Georgia Tech’s OMSCS program for Summer 2026, Fall 2026, and Spring 2027." }
+      ]
+    },
+    {
+      "date": "2026-04",
+      "content": [
+        { "text": "I presented " },
+        { "text": "Agents on the Edge", "emphasis": true },
+        { "text": ", joint work with Francisco Romero on real-time analysis across edge devices and the cloud, at " },
+        { "text": "NE Agents Day", "url": "https://ne-agents-day.github.io/#cfp" },
+        { "text": " in New York. (" },
+        { "text": "Abstract", "url": "https://tinyurl.com/kausar-ne-agents-abstract" },
+        { "text": " · " },
+        { "text": "Poster", "url": "https://tinyurl.com/kausar-ne-agents-poster" },
+        { "text": ")" }
+      ]
+    },
+    {
+      "date": "2026-01",
+      "content": [
+        { "text": "I started my PhD in computer science at Georgia Tech." }
+      ]
+    }
+  ],
   "projectOrder": [
     "flash-fusion",
     "polaris",

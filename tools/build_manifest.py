@@ -2,7 +2,7 @@
 """Assemble public/data/project-manifest.json from the per-project sources.
 
 Sources of truth:
-  content/site.json             site chrome, research themes, project order
+  content/site.json             site chrome, research themes, news, project order
   content/projects/<slug>.json  one file per project write-up
 
 The assembled manifest is a build artifact and is not committed, so each
@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_FILE = ROOT / "content" / "site.json"
@@ -77,6 +79,56 @@ def validate(project: Path, data: dict, expected_slug: str) -> list[str]:
     return errors
 
 
+def validate_news(news: object) -> list[str]:
+    errors = []
+    if not isinstance(news, list):
+        return ["content/site.json: 'news' must be a list"]
+
+    previous_date = None
+    for index, item in enumerate(news):
+        where = f"content/site.json: news[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{where} must be an object")
+            continue
+
+        date = item.get("date")
+        if not isinstance(date, str) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", date) or date.startswith("0000"):
+            errors.append(f"{where}: 'date' must be a valid YYYY-MM")
+        else:
+            if previous_date is not None and date > previous_date:
+                errors.append(f"{where}: entries must be ordered newest first")
+            previous_date = date
+
+        content = item.get("content")
+        if not isinstance(content, list) or not content:
+            errors.append(f"{where}: 'content' must be a non-empty list")
+            continue
+        for fragment_index, fragment in enumerate(content):
+            part = f"{where}.content[{fragment_index}]"
+            if not isinstance(fragment, dict):
+                errors.append(f"{part} must be an object")
+                continue
+            text = fragment.get("text")
+            if not isinstance(text, str) or not text.strip():
+                errors.append(f"{part}: 'text' must be a non-empty string")
+            if "emphasis" in fragment and not isinstance(fragment["emphasis"], bool):
+                errors.append(f"{part}: 'emphasis' must be a boolean")
+            if "url" in fragment:
+                url = fragment["url"]
+                try:
+                    parsed = urlsplit(url) if isinstance(url, str) else None
+                    valid_url = (
+                        parsed is not None and parsed.scheme in ("http", "https")
+                        and bool(parsed.hostname) and parsed.port != 0
+                        and not any(char.isspace() or char == "\\" for char in url)
+                    )
+                except ValueError:
+                    valid_url = False
+                if not valid_url:
+                    errors.append(f"{part}: 'url' must be an absolute HTTP(S) URL")
+    return errors
+
+
 def build() -> tuple[dict, list[str]]:
     site = load_json(SITE_FILE)
     order = site.pop("projectOrder", None)
@@ -84,7 +136,7 @@ def build() -> tuple[dict, list[str]]:
         raise SystemExit("content/site.json must define 'projectOrder'")
 
     on_disk = {path.stem for path in PROJECT_DIR.glob("*.json")}
-    errors = []
+    errors = validate_news(site.get("news"))
     for extra in sorted(on_disk - set(order)):
         errors.append(f"content/projects/{extra}.json is not listed in projectOrder")
 
@@ -98,6 +150,7 @@ def build() -> tuple[dict, list[str]]:
     manifest = {
         "site": site["site"],
         "researchThemes": site["researchThemes"],
+        "news": site.get("news"),
         "projects": projects,
     }
     return manifest, errors

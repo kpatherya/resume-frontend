@@ -9,7 +9,7 @@ The [AWS Resume Challenge](https://cloudresumechallenge.dev/docs/the-challenge/a
 
 - `public/` — everything served on the live site. The `Upload Website` action syncs this directory (and only this directory) to S3 on every push to `main`. CloudFront invalidation is **not** automated; see `.github/workflows/main.yml`.
 - `blog/` — Jekyll blog source, imported from `kausar-blog-jekyll` with `git subtree` so it is versioned here rather than in a separate clone. See [blog/README.md](blog/README.md) for the post-publishing workflow. Nothing in `blog/` is deployed directly; posts are rendered into `public/`.
-- `content/` — source of truth for the site copy. `content/site.json` holds the site chrome, research themes, and project display order; `content/projects/<slug>.json` holds one project write-up each. `content/project_manifest_draft.yml` remains a working audit document.
+- `content/` — source of truth for the site copy. `content/site.json` holds the site chrome, research themes, news, and project display order; `content/projects/<slug>.json` holds one project write-up each. `content/project_manifest_draft.yml` remains a working audit document.
 - `tools/build_manifest.py` — assembles those sources into `public/data/project-manifest.json`. That file is **generated, not committed** (it is gitignored) and is rebuilt by CI before every deploy.
 
 ## Revising a project write-up
@@ -38,6 +38,18 @@ cd public && python3 -m http.server 8765
 `main`. It validates the manifest sources and fails a revision branch that edits
 another project's file. Merging the PR triggers `Upload Website`, which rebuilds
 the manifest and syncs `public/` to S3.
+
+## Updating Latest News
+
+Add entries to the `news` array in `content/site.json`, newest first. Each
+entry has a `date` in `YYYY-MM` format and a `content` array of text fragments.
+Use `{"text": "..."}` for plain text and
+`{"text": "link label", "url": "https://example.com"}` for an inline link;
+add `"emphasis": true` to italicize a fragment. Include spaces and punctuation
+in the fragments where needed. Links must use absolute HTTP(S) URLs. The first
+five entries appear initially, and readers can
+reveal older entries in batches of ten. Run `python3 tools/build_manifest.py --check`
+to validate and rebuild the manifest to preview changes.
 
 To pull later blog changes from the standalone repo, or push changes back to it:
 
