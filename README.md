@@ -47,9 +47,10 @@ Use `{"text": "..."}` for plain text and
 `{"text": "link label", "url": "https://example.com"}` for an inline link;
 add `"emphasis": true` to italicize a fragment. Include spaces and punctuation
 in the fragments where needed. Links must use absolute HTTP(S) URLs. The first
-five entries appear initially, and readers can
-reveal older entries in batches of ten. Run `python3 tools/build_manifest.py --check`
-to validate and rebuild the manifest to preview changes.
+three entries appear initially; readers can reveal older entries in batches of
+ten and use “Read less news” to return to the concise view. Run
+`python3 tools/build_manifest.py` to validate and rebuild the manifest to
+preview changes.
 
 To pull later blog changes from the standalone repo, or push changes back to it:
 

@@ -52,24 +52,25 @@
     {
       "date": "2026-11",
       "content": [
-        { "text": "We posted a revised Flash-Fusion preprint on arXiv. Flash-Fusion makes it possible to ask natural-language questions about sensor streams without feeding raw sensor data into an LLM. " },
-        { "text": "arXiv", "url": "https://arxiv.org/abs/2511.11885" }
+        { "text": "We posted a revised Flash-Fusion preprint on arXiv. Flash-Fusion makes it possible to ask natural-language questions about sensor streams without feeding raw sensor data into an LLM (" },
+        { "text": "arXiv", "url": "https://arxiv.org/abs/2511.11885" },
+        { "text": ")." }
       ]
     },
     {
       "date": "2026-10",
       "content": [
-        { "text": "My contribution to TokenSmith, a study tool that runs language models locally, was merged. (" },
+        { "text": "My contribution to TokenSmith, a study tool that runs language models locally, was merged (" },
         { "text": "PR #156", "url": "https://github.com/georgia-tech-db/TokenSmith/pull/156" },
-        { "text": ") " }
+        { "text": ")." }
       ]
     },
     {
       "date": "2026-09",
       "content": [
-        { "text": "I gave a talk at the DSA meeting on Flash-Fusion, focusing on how it reuses query plans to answer questions about sensor data faster. (" },
+        { "text": "I gave a talk at the DSA meeting on Flash-Fusion, focusing on how it reuses query plans to answer questions about sensor data faster (" },
         { "text": "Slides", "url": "https://tinyurl.com/kausar-dsa-preso-f26" },
-        { "text": ")" }
+        { "text": ")." }
       ]
     },
     {

@@ -1,6 +1,6 @@
 const MANIFEST_URL = "/data/project-manifest.json";
 const HIGHLIGHT_ACTION_LABELS = ["project page", "arXiV", "code", "demo", "blog"];
-const NEWS_INITIAL_SHOW = 5;
+const NEWS_INITIAL_SHOW = 3;
 const NEWS_SHOW_MORE = 10;
 const NEWS_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -57,8 +57,11 @@ function renderNews(news) {
   const list = createElement("ol", "news-timeline");
   list.id = "news-timeline";
   const more = createElement("button", "news-more", "Read more news");
+  const less = createElement("button", "news-more", "Read less news");
   more.type = "button";
+  less.type = "button";
   more.setAttribute("aria-controls", list.id);
+  less.setAttribute("aria-controls", list.id);
   let visibleCount = 0;
 
   function showNext(count, moveFocus = false) {
@@ -95,6 +98,7 @@ function renderNews(news) {
     const hasMore = visibleCount < news.length;
     list.classList.toggle("has-more", hasMore);
     more.hidden = !hasMore;
+    less.hidden = visibleCount <= NEWS_INITIAL_SHOW;
     if (moveFocus && firstAdded) {
       firstAdded.tabIndex = -1;
       firstAdded.focus();
@@ -102,7 +106,12 @@ function renderNews(news) {
   }
 
   more.addEventListener("click", () => showNext(NEWS_SHOW_MORE, true));
-  container.append(list, more);
+  less.addEventListener("click", () => {
+    list.replaceChildren();
+    visibleCount = 0;
+    showNext(NEWS_INITIAL_SHOW, true);
+  });
+  container.append(list, more, less);
   showNext(NEWS_INITIAL_SHOW);
 }
 
