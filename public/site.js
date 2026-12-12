@@ -25,7 +25,26 @@ function createAction(action, projectTitle, className = "action-link") {
 }
 
 function renderHero(site) {
-  document.querySelector("#hero-heading").textContent = `${site.headline} ${site.bio}`;
+  const bio = document.querySelector("#hero-heading");
+  site.bio.forEach((paragraph) => {
+    const body = createElement("p");
+    paragraph.forEach((fragment) => {
+      let content;
+      if (fragment.url) {
+        content = createAction({ label: fragment.text, url: fragment.url }, site.name, "profile-inline-link");
+        content.setAttribute("aria-label", `${fragment.text} (opens in a new tab)`);
+      } else {
+        content = document.createTextNode(fragment.text);
+      }
+      if (fragment.strong) {
+        const strong = createElement("strong");
+        strong.append(content);
+        content = strong;
+      }
+      body.append(content);
+    });
+    bio.append(body);
+  });
 
   document.querySelector("#hero-actions").append(
     createAction(site.primaryAction, site.name, "profile-link"),
@@ -193,6 +212,9 @@ function renderProjects(projects) {
 }
 
 function renderLoadError() {
+  document.querySelector("#hero-heading").replaceChildren(
+    createElement("p", "load-error", "The profile could not be loaded. Please refresh the page."),
+  );
   const message = createElement("p", "load-error", "The project catalog could not be loaded. Please refresh the page.");
   document.querySelector("#featured-projects").replaceChildren(message);
   document.querySelector("#news-content").replaceChildren(

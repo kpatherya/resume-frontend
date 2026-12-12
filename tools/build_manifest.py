@@ -79,6 +79,47 @@ def validate(project: Path, data: dict, expected_slug: str) -> list[str]:
     return errors
 
 
+def validate_fragments(content: object, where: str) -> list[str]:
+    if not isinstance(content, list) or not content:
+        return [f"{where}: 'content' must be a non-empty list"]
+
+    errors = []
+    for fragment_index, fragment in enumerate(content):
+        part = f"{where}.content[{fragment_index}]"
+        if not isinstance(fragment, dict):
+            errors.append(f"{part} must be an object")
+            continue
+        text = fragment.get("text")
+        if not isinstance(text, str) or not text.strip():
+            errors.append(f"{part}: 'text' must be a non-empty string")
+        for field in ("emphasis", "strong"):
+            if field in fragment and not isinstance(fragment[field], bool):
+                errors.append(f"{part}: '{field}' must be a boolean")
+        if "url" in fragment:
+            url = fragment["url"]
+            try:
+                parsed = urlsplit(url) if isinstance(url, str) else None
+                valid_url = (
+                    parsed is not None and parsed.scheme in ("http", "https")
+                    and bool(parsed.hostname) and parsed.port != 0
+                    and not any(char.isspace() or char == "\\" for char in url)
+                )
+            except ValueError:
+                valid_url = False
+            if not valid_url:
+                errors.append(f"{part}: 'url' must be an absolute HTTP(S) URL")
+    return errors
+
+
+def validate_bio(bio: object) -> list[str]:
+    if not isinstance(bio, list) or not bio:
+        return ["content/site.json: 'site.bio' must be a non-empty list"]
+    errors = []
+    for index, paragraph in enumerate(bio):
+        errors.extend(validate_fragments(paragraph, f"content/site.json: site.bio[{index}]"))
+    return errors
+
+
 def validate_news(news: object) -> list[str]:
     errors = []
     if not isinstance(news, list):
@@ -99,33 +140,7 @@ def validate_news(news: object) -> list[str]:
                 errors.append(f"{where}: entries must be ordered newest first")
             previous_date = date
 
-        content = item.get("content")
-        if not isinstance(content, list) or not content:
-            errors.append(f"{where}: 'content' must be a non-empty list")
-            continue
-        for fragment_index, fragment in enumerate(content):
-            part = f"{where}.content[{fragment_index}]"
-            if not isinstance(fragment, dict):
-                errors.append(f"{part} must be an object")
-                continue
-            text = fragment.get("text")
-            if not isinstance(text, str) or not text.strip():
-                errors.append(f"{part}: 'text' must be a non-empty string")
-            if "emphasis" in fragment and not isinstance(fragment["emphasis"], bool):
-                errors.append(f"{part}: 'emphasis' must be a boolean")
-            if "url" in fragment:
-                url = fragment["url"]
-                try:
-                    parsed = urlsplit(url) if isinstance(url, str) else None
-                    valid_url = (
-                        parsed is not None and parsed.scheme in ("http", "https")
-                        and bool(parsed.hostname) and parsed.port != 0
-                        and not any(char.isspace() or char == "\\" for char in url)
-                    )
-                except ValueError:
-                    valid_url = False
-                if not valid_url:
-                    errors.append(f"{part}: 'url' must be an absolute HTTP(S) URL")
+        errors.extend(validate_fragments(item.get("content"), where))
     return errors
 
 
@@ -136,7 +151,8 @@ def build() -> tuple[dict, list[str]]:
         raise SystemExit("content/site.json must define 'projectOrder'")
 
     on_disk = {path.stem for path in PROJECT_DIR.glob("*.json")}
-    errors = validate_news(site.get("news"))
+    errors = validate_bio(site.get("site", {}).get("bio"))
+    errors.extend(validate_news(site.get("news")))
     for extra in sorted(on_disk - set(order)):
         errors.append(f"content/projects/{extra}.json is not listed in projectOrder")
 

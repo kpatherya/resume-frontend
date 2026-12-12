@@ -1,8 +1,18 @@
 {
   "site": {
     "name": "Kausar Patherya",
-    "headline": "I want intelligent agents, biological and artificial, that navigate efficiently across modalities to achieve their goals",
-    "bio": "... but you can't always get what you want. If you try sometime, you might get what you need. In my case, that's a CS PhD at Georgia Tech, where I build interactive AI systems that are useful, reliable, and inexpensive. My writings come straight from the heart (and mind), and I want to take you along on my journey. Any project code I release prioritizes reusability and extensibility. If you find my code and writing useful, we should talk. I'd love to learn from you.",
+    "bio": [
+      [
+        { "text": "I’m a computer science PhD student at Georgia Tech, advised by " },
+        { "text": "Francisco Romero", "url": "https://www.franciscoaromero.com/" },
+        { "text": ". I build " },
+        { "text": "proactive", "strong": true },
+        { "text": ", interactive AI agents that work with humans over long horizons. They monitor streaming, multimodal data and act before a user asks. My research asks how an agent can compile a standing natural-language goal into a cost-aware plan that decides what to sense and when to verify. Recently, I've focused on goal-conditioned evidence selection: finding the cheapest evidence that is enough to trust an answer." }
+      ],
+      [
+        { "text": "I received my MS in computer science from Georgia Tech and my BS in industrial engineering from the University of Illinois. If my code or writing is useful to you, please reach out. I'd love to learn from you." }
+      ]
+    ],
     "primaryAction": {
       "label": "CV",
       "url": "https://kausarpatherya.com/static/Kausar-Patherya-Resume.pdf"
@@ -15,10 +25,6 @@
       {
         "label": "CV",
         "url": "https://kausarpatherya.com/static/Kausar-Patherya-Resume.pdf"
-      },
-      {
-        "label": "Bio",
-        "url": "/static/bio.txt"
       },
       {
         "label": "Scholar",
@@ -36,16 +42,16 @@
   },
   "researchThemes": [
     {
-      "title": "Query Plan Optimization",
-      "description": "Dynamically-generated AI workflows should work correctly, quickly, and cheaply."
+      "title": "Standing Goals to Plans",
+      "description": "Agents should compile natural-language goals into plans that stay correct, fast, and cheap as data streams in."
     },
     {
-      "title": "Multimodal Awareness",
-      "description": "Beyond text, vision and audio contribute to useful world models."
+      "title": "Cost-Aware Sensing",
+      "description": "Multimodal agents should decide what to look at, listen to, or read, and when, instead of processing everything."
     },
     {
-      "title": "Real-World Systems",
-      "description": "The work does not end with a publication. It lives on through live prototypes."
+      "title": "Goal-Conditioned Verification",
+      "description": "Agents should gather the cheapest evidence that is enough to trust an answer, and flag when it falls short."
     }
   ],
   "news": [

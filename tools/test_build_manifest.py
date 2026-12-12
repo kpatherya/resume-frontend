@@ -1,6 +1,26 @@
 import unittest
 
-from build_manifest import validate_news
+from build_manifest import validate_bio, validate_news
+
+
+class ValidateBioTests(unittest.TestCase):
+    def test_paragraphs_support_links_and_strong_text(self):
+        bio = [[
+            {"text": "Advised by "},
+            {"text": "Advisor", "url": "https://example.com/"},
+            {"text": " and "},
+            {"text": "proactive", "strong": True},
+        ], [{"text": "Another paragraph."}]]
+        self.assertEqual(validate_bio(bio), [])
+
+    def test_invalid_bio_content_is_reported(self):
+        self.assertTrue(validate_bio([]))
+        errors = validate_bio([[], [
+            {"text": " "},
+            {"text": "Unsafe link", "url": "javascript:alert(1)"},
+            {"text": "Bad formatting", "strong": "yes"},
+        ]])
+        self.assertEqual(len(errors), 4)
 
 
 class ValidateNewsTests(unittest.TestCase):

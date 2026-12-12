@@ -39,6 +39,13 @@ cd public && python3 -m http.server 8765
 another project's file. Merging the PR triggers `Upload Website`, which rebuilds
 the manifest and syncs `public/` to S3.
 
+## Updating the introduction
+
+Edit `site.bio` in `content/site.json`. Each array is a paragraph of text
+fragments; use `{"text": "..."}` for plain text, add a `url` for an inline
+HTTP(S) link, or `"strong": true` for bold text. Include spaces and punctuation
+in the fragments where needed. Rebuild the manifest to preview the changes.
+
 ## Updating Latest News
 
 Add entries to the `news` array in `content/site.json`, newest first. Each
