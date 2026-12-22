@@ -50,11 +50,6 @@
       "label": "demo",
       "url": "https://flash-fusion.vercel.app/",
       "type": "demo"
-    },
-    {
-      "label": "blog",
-      "url": "#",
-      "type": "article"
     }
   ]
 }
