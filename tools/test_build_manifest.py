@@ -1,6 +1,6 @@
 import unittest
 
-from build_manifest import validate_bio, validate_news
+from build_manifest import validate_bio, validate_news, validate_page_url
 
 
 class ValidateBioTests(unittest.TestCase):
@@ -58,6 +58,18 @@ class ValidateNewsTests(unittest.TestCase):
         errors = validate_news(news)
         self.assertEqual(len(errors), 7)
         self.assertTrue(validate_news(None))
+
+
+class ValidatePageUrlTests(unittest.TestCase):
+    def test_page_url_is_optional(self):
+        self.assertEqual(validate_page_url({"slug": "demo"}, "demo.json"), [])
+
+    def test_absolute_page_url_is_accepted(self):
+        self.assertEqual(validate_page_url({"pageUrl": "https://flash-fusion.github.io/"}, "demo.json"), [])
+
+    def test_invalid_page_urls_are_reported(self):
+        for url in ("/projects/demo/index.html", "javascript:alert(1)", "https://example.com/a b", "", None):
+            self.assertEqual(len(validate_page_url({"pageUrl": url}, "demo.json")), 1, url)
 
 
 if __name__ == "__main__":

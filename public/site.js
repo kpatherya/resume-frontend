@@ -155,7 +155,8 @@ function hasHighlightActions(project) {
 function renderProjectCard(project) {
   const highlightedClass = hasHighlightActions(project) ? " project-card-highlighted" : "";
   const article = createElement("article", `project-card project-card-${project.tier}${highlightedClass}`);
-  const projectUrl = `/projects/${project.slug}/index.html`;
+  // pageUrl, when set, sends the image, title and "project page" links to an external page.
+  const projectUrl = project.pageUrl || `/projects/${project.slug}/index.html`;
   const mediaLink = createElement("a", "project-media");
   mediaLink.href = projectUrl;
   mediaLink.target = "_blank";
