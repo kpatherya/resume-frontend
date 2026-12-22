@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="Lato, Helvetica, Arial, sans-serif">
+<title>MapEvolve pipeline: local features, Jev judge, action rules, router, VLM call; offline calibration sets the score table and thresholds</title>
+<rect width="900" height="330" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<text x="20" y="30" font-size="14" font-weight="700" fill="#666666">ONLINE, PER QUERY</text>
+<rect x="20.0" y="48" width="158" height="118" rx="6" fill="#f5f7fa" stroke="#c9d2dc"/>
+<text x="32.0" y="76" font-size="16" font-weight="700" fill="#191919">1 · Local features</text>
+<text x="32.0" y="102" font-size="13" fill="#666666">SIFT + RANSAC, colour</text>
+<text x="32.0" y="122" font-size="13" fill="#666666">histogram, dHash,</text>
+<text x="32.0" y="142" font-size="13" fill="#666666">EXIF · about 0.17 s</text>
+<line x1="181.0" y1="107.0" x2="192.5" y2="107.0" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="195.5" y="48" width="158" height="118" rx="6" fill="#f5f7fa" stroke="#c9d2dc"/>
+<text x="207.5" y="76" font-size="16" font-weight="700" fill="#191919">2 · Jev judge</text>
+<text x="207.5" y="102" font-size="13" fill="#666666">7 typed questions:</text>
+<text x="207.5" y="122" font-size="13" fill="#666666">type, difficulty,</text>
+<text x="207.5" y="142" font-size="13" fill="#666666">needs · about 0.15 s</text>
+<line x1="356.5" y1="107.0" x2="368.0" y2="107.0" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="371.0" y="48" width="158" height="118" rx="6" fill="#f5f7fa" stroke="#c9d2dc"/>
+<text x="383.0" y="76" font-size="16" font-weight="700" fill="#191919">3 · Action rules</text>
+<text x="383.0" y="102" font-size="13" fill="#666666">decline, tools, retrieve,</text>
+<text x="383.0" y="122" font-size="13" fill="#666666">verify or answer</text>
+<text x="383.0" y="142" font-size="13" fill="#666666">first rule that fires</text>
+<line x1="532.0" y1="107.0" x2="543.5" y2="107.0" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="546.5" y="48" width="158" height="118" rx="6" fill="#fff4ee" stroke="#f47230"/>
+<text x="558.5" y="76" font-size="16" font-weight="700" fill="#191919">4 · Router</text>
+<text x="558.5" y="102" font-size="13" fill="#666666">expected quality Q(m)</text>
+<text x="558.5" y="122" font-size="13" fill="#666666">vs cost and latency</text>
+<text x="558.5" y="142" font-size="13" fill="#666666">picks 1 VLM</text>
+<line x1="707.5" y1="107.0" x2="719.0" y2="107.0" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="722.0" y="48" width="158" height="118" rx="6" fill="#f5f7fa" stroke="#c9d2dc"/>
+<text x="734.0" y="76" font-size="16" font-weight="700" fill="#191919">5 · VLM call</text>
+<text x="734.0" y="102" font-size="13" fill="#666666">via OpenRouter</text>
+<text x="734.0" y="122" font-size="13" fill="#666666">JSON answer with</text>
+<text x="734.0" y="142" font-size="13" fill="#666666">evidence</text>
+<text x="383.0" y="188" font-size="13" fill="#191919">decline → no VLM call, no token cost</text>
+<text x="20" y="222" font-size="14" font-weight="700" fill="#666666">OFFLINE, BEFORE TESTING (NO WEIGHTS TRAINED)</text>
+<rect x="20" y="234" width="860" height="70" rx="6" fill="#ffffff" stroke="#c9d2dc" stroke-dasharray="5 4"/>
+<text x="36" y="262" font-size="14" fill="#191919">150 validation cases → each VLM answers → GPT-5.1 grades 0–4 → score table per model × type × difficulty</text>
+<text x="36" y="284" font-size="14" fill="#191919">(with shrinkage) and action thresholds → frozen, then the 192 queries run once</text>
+<line x1="625.5" y1="234" x2="625.5" y2="170" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
+</svg>
