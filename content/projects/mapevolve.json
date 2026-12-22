@@ -23,7 +23,7 @@
   "problem": "VLMs differ widely in price and in what they handle well. In our runs, always using GPT-5.1 cost about 62 times as much as always using Gemma 3 4B, the cheapest model, and small models did well on easy questions but fell off on hard ones such as look-alike buildings and old archive photos. Sending everything to one model either wastes money or gets hard questions wrong.",
   "contribution": "A deterministic routing policy. Local image features and a hosted judge model, TypeSafe's Jev, describe each query: its type, its difficulty and what action it needs. A fixed policy turns that description into a model choice, and Jev never names a model. Nothing is trained by gradient: a table of past grades per model, query type and difficulty, and the action thresholds, are set on 150 validation cases and then frozen. Adding a model is one YAML entry and a benchmark rebuild. We also built two Georgia Tech test sets: 92 image-pair queries and 100 single-image queries.",
   "pipeline": [
-    "Compute local image features in about 0.17 s: SIFT keypoints with RANSAC, colour histograms, perceptual hashes and EXIF data.",
+    "Compute local image features in about 0.17 s: SIFT keypoints with RANSAC, color histograms, perceptual hashes and EXIF data.",
     "Ask Jev seven typed questions about the query's type, difficulty and answerability, in about 0.15 s.",
     "Apply ordered action rules: decline, use tools, retrieve, verify, or answer.",
     "Pick the model that maximizes 0.60·quality − 0.25·cost − 0.15·latency, with cost and latency log-scaled, and call it through OpenRouter."
@@ -43,6 +43,11 @@
       "label": "code",
       "url": "https://github.com/kpatherya/mapevolve",
       "type": "repository"
+    },
+    {
+      "label": "demo",
+      "url": "/demos/mapevolve/index.html",
+      "type": "demo"
     },
     {
       "label": "blog",

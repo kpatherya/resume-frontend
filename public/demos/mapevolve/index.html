@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Step through how the MapEvolve router picks a vision-language model for six campus questions, replayed from saved benchmark runs.">
+    <title>MapEvolve demo: how the router picks a model</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="demo.css">
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#walkthrough">Skip to the walkthrough</a>
+    <main class="demo" id="main">
+      <header class="demo-header">
+        <p class="eyebrow">MapEvolve · class project prototype</p>
+        <h1>How the router picks a model, one query at a time</h1>
+        <p class="lede">MapEvolve sends each question about a Georgia Tech landmark to one of several vision-language models (VLMs). Pick a query below and step through what the router saw, what it decided and what each strategy answered.</p>
+        <div class="replay-note" role="note">
+          <p><strong>Replayed from saved benchmark runs. No model or API calls are made, so no tokens are spent.</strong></p>
+          <p>Prices are OpenRouter list prices (Nov 2026). Cost is VLM only and leaves out the Jev judge. A cost marked <span class="est-mark">est.</span> is estimated, because that run called OpenAI directly.</p>
+        </div>
+      </header>
+
+      <section class="strategies" aria-labelledby="strategies-title">
+        <h2 id="strategies-title" class="visually-hidden">The three strategies</h2>
+        <ul class="strategy-key">
+          <li><span class="swatch swatch-economy" aria-hidden="true"></span><strong>Economy</strong>: always Gemma 3 4B, the cheapest model.</li>
+          <li><span class="swatch swatch-balanced" aria-hidden="true"></span><strong>Balanced</strong>: the MapEvolve router picks a model per query.</li>
+          <li><span class="swatch swatch-intelligence" aria-hidden="true"></span><strong>Intelligence</strong>: always GPT-5.1, the most accurate model.</li>
+        </ul>
+      </section>
+
+      <section class="picker" aria-labelledby="picker-title">
+        <h2 id="picker-title">Choose a query</h2>
+        <div class="case-list" id="case-list" role="group" aria-labelledby="picker-title"></div>
+      </section>
+
+      <section class="walkthrough" id="walkthrough" aria-labelledby="case-title" tabindex="-1">
+        <div class="case-card" id="case-card">
+          <p class="load-status" id="load-status">Loading the saved runs…</p>
+        </div>
+
+        <nav class="stepper" id="stepper" aria-label="Walkthrough steps" hidden>
+          <ol class="step-list" id="step-list"></ol>
+          <div class="step-controls">
+            <button type="button" class="control" id="back-button">Back</button>
+            <button type="button" class="control control-play" id="play-button" aria-pressed="false">Play</button>
+            <button type="button" class="control" id="next-button">Next</button>
+          </div>
+        </nav>
+
+        <div class="steps" id="steps"></div>
+      </section>
+
+      <p class="visually-hidden" id="live" aria-live="polite" aria-atomic="true"></p>
+
+      <footer class="demo-footer">
+        <p>Each value on this page comes from the saved runs in the <a href="https://github.com/kpatherya/mapevolve">MapEvolve repository</a>: the router's logs for features, Jev probabilities, actions and candidates, and the results report for answers, grades and costs. Long answers are shortened, marked with “…”. Results are from one campus and a single run, and are not a benchmark claim.</p>
+        <p>Team: Şamil Namli, Alejandro Hernandez, Shaktik Bhattacharyya and Kausar Patherya. <a href="https://kausarpatherya.com/2026/12/22/mapevolve-vlm-routing/index.html">Read the write-up</a>.</p>
+      </footer>
+    </main>
+    <noscript><p class="noscript">This demo needs JavaScript to replay the saved runs.</p></noscript>
+  </body>
+</html>

@@ -5,9 +5,8 @@ date: 2026-12-22 12:00:00 -0500
 description: picking one vision-language model per question about Georgia Tech landmarks
 excerpt: MapEvolve picks one vision-language model for each question about a Georgia Tech landmark. On 192 campus queries, it answers 65.6% correctly for about 3% of the VLM cost of always calling GPT-5.1, which answers 72.9%.
 ---
-*Şamil Namli, Alejandro Hernandez, Shaktik Bhattacharyya and Kausar Patherya*<br>
-*Class project. Special thanks to Selim Tekin and Ling Liu, to TypeSafe for access to Jev, and to the Georgia Tech archive for photos.*<br>
-*[Code](https://github.com/kpatherya/mapevolve) · [Results report (HTML source on GitHub)](https://github.com/kpatherya/mapevolve/blob/benchmarking-factual-landmarking/reports/mapevolve-aligned-binary-results.html)*
+*Special thanks to Selim Tekin and Ling Liu, instructors of CS6220, to TypeSafe for access to Jev, and to the Georgia Tech archive for photos.*<br>
+*[Step-through demo](/demos/mapevolve/index.html), replayed from saved runs with no model calls*
 
 ### TL;DR: 90% of the accuracy for 3% of the VLM cost
 
@@ -49,7 +48,7 @@ We evaluate accuracy first and cost second. Balanced does not win everywhere. It
 
 ### Not every VLM is the same
 
-Campus questions range from "read the sign on this building" to "tell two look-alike towers apart across decades". Which model is right changes with the question.
+Campus questions range from reading a sign to distinguishing look-alike towers across decades. The best model depends on the task.
 
 We grouped the questions into four classes:
 
@@ -57,31 +56,27 @@ We grouped the questions into four classes:
 |---|---|---|---|
 | Landmark identification (n = 50) | "Which building is this?" | A confident wrong name | Query type, visual expertise |
 | Cross-view matching (n = 50) | "Do these two photos show the same building?" | Look-alike facades | SIFT and RANSAC inliers |
-| Time comparison (n = 42) | "What changed between these two images?" | A viewpoint shift read as change | EXIF dates, need to verify |
+| Time comparison (n = 42) | "What changed between these two images?" | A viewpoint shift read as change | EXIF dates |
 | Factual retrieval (n = 50) | "When was this built?" | Invented dates | Need for retrieval or records |
 
 The labelled difficulty tiers are easy (49 queries), moderate (60) and hard (83). Hard cases are oversampled on purpose: archive or monochrome photos, large time gaps, look-alike buildings, conflicting dates and missing evidence.
 
-Models differ on these questions for three reasons:
+Models also vary in multi-image reasoning. On MuirBench, GPT-4o scored 68.0%, while open-source models trained on single images stayed below 33.3%.<sup>2</sup> Familiarity with Georgia Tech landmarks may also depend on a model's pretraining.
 
-- **Visual detail.** Smaller models may miss fine cues such as signage or subtle structural change. [VERIFY: the deck attributes this to coarser image patches in smaller models; find a source or cut]
-- **Multi-image reasoning.** Models trained mostly on single images struggle to compare views. On MuirBench, GPT-4o scored 68.0%, while open-source models trained on single images stayed below 33.3%.<sup>2</sup>
-- **Pretrained knowledge.** Whether a model recognizes a Georgia Tech building out of the box depends on what it was trained on.
+The failures make the differences concrete. On photos of George/Scheller Tower and the Scheller College of Business, both Gemma 3 models treated the word "Scheller" as proof they showed the same building. Across 20 cross-view pairs of different buildings, Economy was wrong 13 times, Balanced 6 and Intelligence 2.
 
-The failures show this concretely. Small models treat text they can read as identity. Shown the George/Scheller Tower entrance and the Scheller College of Business entrance, both Gemma 3 models cited the word "Scheller" and called them the same building. Across the 20 cross-view pairs that show different buildings, Economy was wrong 13 times, Balanced 6 times and Intelligence twice.
+Models can also have the facts and still draw the wrong conclusion. Asked whether the Kendeda Building "opened in 2021," Gemma 3 4B repeated the record's dates but still said the caption was accurate. Gemma 4 31B got it right at about 1/33 of GPT-5.1's cost.
 
-Small models can also have the facts and fail the reasoning. Asked whether a caption saying the Kendeda Building "opened in 2021" was accurate, Gemma 3 4B restated the record's three dates (completion in 2019, first classes in 2020, certification in 2021) and still called the caption accurate. Gemma 4 31B got it right for 1/33 of GPT-5.1's cost.
-
-The gap between models grows with difficulty, and that gap is what routing exploits:
+The accuracy gap grows with query difficulty:
 
 <div style="text-align: center;">
     <img src="/assets/mapevolve/accuracy-by-difficulty.svg" width="85%" alt="Grouped bar chart of accuracy by labelled difficulty. Easy, n = 49: Economy 40, Balanced 39, Intelligence 40 correct. Moderate, n = 60: Economy 30, Balanced 39, Intelligence 45. Hard, n = 83: Economy 27, Balanced 48, Intelligence 55." />
     <em><br>Fig. 2. <b>Accuracy by labelled difficulty.</b> On easy queries, the cheapest model is as good as GPT-5.1. On hard ones, Economy falls to 27 of 83 and Balanced recovers most of the gap.</em>
 </div>
 
-On easy queries, all three strategies get about 40 of 49 right, so paying for GPT-5.1 buys nothing. On hard queries, Economy gets 27 of 83, Balanced 48 and Intelligence 55.
+On easy queries, each strategy gets about 40 of 49 right. On hard queries, Economy gets 27 of 83, Balanced 48 and Intelligence 55.
 
-The data comes in two sets. The image-pair set has 92 scored queries built from Georgia Tech archive photos and our own phone photos from November 2026. The single-image set has 100 queries over 51 photos of 11 landmarks. [VERIFY: the deck gives 14 buildings for the pair set on one slide and 13 on another] Queries are split by building, never by photo: 109 come from development buildings and 83 from held-out buildings.
+The evaluation combines 92 image-pair queries using archive and phone photos with 100 single-image questions about 51 photos of 11 landmarks. Of the 192 total queries, 109 come from development buildings and 83 from held-out buildings; see the limitation below on the split.
 
 ### How MapEvolve works
 
@@ -90,60 +85,69 @@ The data comes in two sets. The image-pair set has 92 scored queries built from 
     <em><br>Fig. 3. <b>One query flows left to right.</b> The offline loop sets every number the router uses, and no weights are trained.</em>
 </div>
 
-A query is a question plus one or two images, and sometimes a supplied record. It passes through five steps:
+A query includes a question, one or two images, and sometimes a supplied record. It passes through five steps:
 
-1. **Local features**, computed in about 0.17 s on an M-series Mac before any paid call: SIFT keypoints with a RANSAC geometric check, colour-histogram similarity, a perceptual hash (dHash) and EXIF dates. They describe the pair without revealing the answer.
-2. **The Jev judge** answers seven typed questions in one call of about 0.15 s: query type, difficulty, visual expertise, and whether the query needs retrieval, pair verification or external tools, or can be answered from the inputs. Each answer is a probability distribution, not a single label.
-3. **Action rules**, checked in order, where the first one that fires decides: decline, use tools, retrieve, verify, or answer.
-4. **The router** scores every eligible model and picks one.
-5. **The VLM call** goes through OpenRouter and returns a JSON answer with its evidence.
+1. **Local features** (about 0.17 s on an M-series Mac): SIFT/RANSAC, color histograms, dHash and EXIF dates.
+2. **Jev** answers seven typed questions in one call (about 0.15 s), returning probabilities for query type, difficulty, expertise and required actions.
+3. **Action rules** choose whether to decline, use tools, retrieve, verify or answer.
+4. **The router** scores eligible models and selects one.
+5. **The VLM** answers through OpenRouter with evidence in JSON.
 
-The design rule is *Jev describes, policy decides*. Jev never names a model. A deterministic policy maps its typed output to a VLM.
+The key design choice is *Jev describes; policy decides*. Jev never names a model; a deterministic policy maps its output to a VLM.
 
-**The action comes before the model.** If Jev says the inputs cannot answer the question and no tool applies, MapEvolve declines without calling a VLM, which costs no tokens. This is the main difference from text-only routers, which always pick some model. The retrieval step also limits what the system will answer (see Limitations).
+**The action comes before the model.** If Jev says the inputs cannot answer the question and no tool applies, MapEvolve declines before a VLM call. Retrieval also limits what the system will answer (see Limitations).
 
-**The router.** For each model *m*, the router estimates expected quality from Jev's probabilities and a score table built offline:
+**The router.** For each model $m$, it estimates quality from Jev's probabilities and an offline score table:
 
-    Q(m) = Σ_t Σ_d  P(type = t) · P(difficulty = d) · q̄(m, t, d)  −  0.10 · unsupported-claim rate(m)
+$$
+\begin{aligned}
+Q(m) ={}& \sum_t \sum_d P(\text{type}=t) \\
+&\cdot P(\text{difficulty}=d)\,\bar{q}(m,t,d) \\
+&- 0.10\,r_{\text{unsupported}}(m)
+\end{aligned}
+$$
 
-    Balanced picks  argmax_m  0.60 · Q(m) − 0.25 · cost(m) − 0.15 · latency(m)
+$$
+\begin{aligned}
+m^* &= \arg\max_m \bigl(0.60\,Q(m) \\
+&\qquad - 0.25\,C(m) - 0.15\,L(m)\bigr)
+\end{aligned}
+$$
 
-Here q̄ is a model's mean grade on validation cases of that type and difficulty, scaled to 0–1. Cost and latency are log-scaled to 0–1 across the eligible models, so the cheapest or fastest model scores 0 and the most expensive or slowest scores 1.
+Here $\bar{q}$ is the mean validation grade for that model, query type and difficulty, scaled to 0–1; $r_{\text{unsupported}}$ is its unsupported-claim rate. $C$ and $L$ are log-scaled cost and latency, also scaled to 0–1.
 
-For the Tech Tower spire and Kessler Campanile pair, for example, Jev put P(hard) at 0.58. GPT-5.1 had the highest adjusted quality (0.746), but Gemma 4 31B (0.659) won on utility, 0.319 against 0.240, because it cost about 1/20 as much. Both answered correctly.
+For the Tech Tower spire and Kessler Campanile pair, Jev put $P(\text{hard})$ at 0.58. GPT-5.1 had the highest adjusted quality (0.746), but Gemma 4 31B (0.659) won on utility, 0.319 against 0.240, because it cost about 1/20 as much. Both answered correctly.
+
+The [step-through demo](/demos/mapevolve/index.html) replays this pair and five other saved queries, from local features to each strategy's answer.
 
 | Strategy | How it picks a model |
 |---|---|
 | Economy | Always Gemma 3 4B |
-| Balanced | The highest 0.60 · quality − 0.25 · cost − 0.15 · latency for this query |
+| Balanced | Highest $0.60Q - 0.25C - 0.15L$ for this query |
 | Intelligence | Always GPT-5.1 |
 
-The router also has two internal settings that this post doesn't evaluate as headline strategies: a 0.70-quality-floor mode (the cheapest model with Q ≥ 0.70) and an accuracy mode (the highest Q within a <span>&#36;</span>0.05 budget). They are not the Economy and Intelligence baselines.
+Two other router settings are not headline strategies: quality-floor mode (cheapest model with $Q \geq 0.70$) and accuracy mode (highest $Q$ within a <span>&#36;</span>0.05 budget).
 
-**Calibration needs no training run.** The only things fit on data are the score table and the action thresholds. We built both from 150 validation cases (5 query types × 3 difficulties × 10 cases), answered by 14 VLMs for about 2,100 answers. GPT-5.1 graded each answer from 0 to 4 against reference points. Cells with only a few cases are shrunk toward the model's overall mean. Then the settings were frozen and the test queries run once.
+**Calibration needs no training run.** We built the score table and action thresholds from 150 validation cases (5 query types × 3 difficulties × 10), answered by 14 VLMs. GPT-5.1 graded the answers from 0 to 4; sparse cells were shrunk toward each model's overall mean. We then froze the settings and ran the test once.
 
-This has three practical benefits:
-
-- **The pool can change cheaply.** Adding a VLM is one YAML entry and a benchmark rebuild. Jev and the policy are not retrained.
-- **Every decision is inspectable.** Each step shows its probabilities and scores, which the demo displays.
-- **The failure modes are visible.** A stale cost table once made the 0.70-floor mode pick Gemma 3 27B over Gemma 4 31B. The table estimated <span>&#36;</span>0.12 per 1,000 queries against <span>&#36;</span>0.20, but measured costs were about the same. Thin cells also give shaky estimates: one wrong pick came from a cell with only three similar past cases.
+Adding a model takes one YAML entry and a benchmark rebuild, not retraining. Decisions expose their probabilities and scores. The estimates can still be brittle: stale prices changed a model choice, and sparse validation cells can mislead.
 
 The changes that moved the numbers were small and specific. All were measured on validation or pilot runs, never on the test set:
 
 | Change | Effect |
 |---|---|
-| Send the images to Jev, not just the text | Action accuracy 0.42 → 0.89 |
-| Search the action thresholds on validation | Action accuracy 0.48 → 0.90 (pilot run) |
-| Use P(cross-view) instead of Jev's own verify flag | The verify flag was at chance (AUC 0.54) |
+| Send images to Jev | Action accuracy 0.42 → 0.89 |
+| Tune action thresholds on validation | Action accuracy 0.48 → 0.90 (pilot) |
+| Use $P(\text{cross-view})$ instead of Jev's verify flag | Verify flag was near chance (AUC 0.54) |
 | VLM prompt v2 → v3 | Landmark answers stopped hedging |
 
-**The front end is cheap.** Local features take about 0.17 s, the Jev call about 0.15 s, and the rules and router 82 µs. The VLM call dominates, with a median of 5.6 s and a 90th percentile of 17 s. This is a breakdown from one run, not a latency comparison between strategies.
+**The front end is cheap.** Features take 0.17 s, Jev 0.15 s, and rules plus routing 82 µs. The VLM call dominates (5.6 s median, 17 s at the 90th percentile). This is one-run timing, not a strategy comparison.
 
 The code also has a leakage guard. Labels such as the ground truth, rubric or difficulty can never reach Jev or the router.
 
 ### Results
 
-Balanced stays close to Intelligence on factual retrieval and time comparison at a small fraction of the cost. It under-buys on landmark identification, and nothing in the pool is good at time comparison.
+Balanced nearly matches Intelligence on factual retrieval and time comparison, but underperforms on landmark identification. All strategies struggle with time comparison.
 
 | Query class | Intelligence | Balanced | Economy |
 |---|---|---|---|
@@ -153,23 +157,23 @@ Balanced stays close to Intelligence on factual retrieval and time comparison at
 | Factual retrieval (n = 50) | 100% (50) | 98% (49) | 86% (43) |
 | All, each query weighted equally (n = 192) | 72.9% (140) | 65.6% (126) | 50.5% (97) |
 
-Each answer is graded right or wrong, with no partial credit. Small samples matter: with n = 50, a 10-point gap is 5 queries.
+Answers receive binary grades. With 50 queries, a 10-point gap is only five answers.
 
-**Where routing pays.** On factual retrieval, Balanced matches Intelligence within one query (49 against 50 of 50). On time comparison, it is one query behind (26 against 27 of 42) and gets 11 more right than Economy. The factual questions supply a building record or capture metadata, so these scores measure use of supplied evidence, not recall of history from pixels.
+**Where routing pays.** Balanced gets 49/50 on factual retrieval vs. Intelligence's 50/50, and 26/42 on time comparison vs. 27/42. It beats Economy by 11 answers on time comparison. Factual queries include records or metadata, so they test evidence use, not visual recall.
 
-**Where it under-buys.** On landmark identification, Balanced gets 9 of 50, below both Intelligence (16) and Economy (10). On hard landmark queries, it gets 1 of 15 against 4 of 15. In the failure we looked at most closely, Jev called a moderate photo easy, so Balanced stayed on a cheap model that described the building without naming it. In that case, every model read "TECH" on a red-brick tower. GPT-5.1 named Tech Tower, Gemma 3 27B described it without a name, and Gemma 3 4B said "Buchanan Tower at Virginia Tech".
+**Where it under-buys.** Balanced gets 9/50 on landmark identification, below Intelligence (16) and Economy (10); on hard cases it gets 1/15 vs. Intelligence's 4/15. In one failure, Jev rated a moderate photo as easy, so Balanced chose a cheap model that did not identify Tech Tower correctly.
 
-**Routing adapts to difficulty.** On the single-image set, Balanced sent 6 of 32 easy queries to Gemma 3 4B, but only 1 of 33 hard ones.
+On the single-image set, Balanced sent 6/32 easy queries to Gemma 3 4B, but only 1/33 hard ones.
 
-**Balanced abstains more often when it should.** Of the 18 queries whose correct answer is to abstain, Balanced abstained correctly on 13. Every other strategy managed 9.
+Of 18 queries where abstaining was correct, Balanced did so 13 times; each baseline did so 9 times.
 
-**There is headroom.** On a separate 53-case set scored 0–4 by a judge, an oracle that picks the best model in hindsight scored 3.87 against 3.58 for GPT-5.1, at 36% of its cost.<sup>1</sup> A better router, not only a better model, is worth building.
+On a separate 53-case set, an oracle that picks the best model in hindsight scored 3.87/4 vs. GPT-5.1's 3.58, at 36% of its cost.<sup>1</sup>
 
-**Jev is a cheap judge.** On the same 53 cases, we swapped Jev for GPT-5.1 as the judge, with the same seven questions, thresholds and router.<sup>1</sup> Jev took 0.15 s per judgement against 2.4 s for GPT-5.1, and was about 27× cheaper per call. Routing quality did not change: for every routing mode, the 95% bootstrap interval of the per-case score difference includes zero. With a GPT-5.1 judge, Balanced costs <span>&#36;</span>0.0051 per query, more than calling GPT-5.1 directly (<span>&#36;</span>0.0045).
+**Jev is a cheap judge.** On those cases, Jev took 0.15 s vs. GPT-5.1's 2.4 s and cost about 27× less per call. Routing scores were statistically indistinguishable across judge models (the 95% bootstrap intervals included zero). With a GPT-5.1 judge, Balanced cost <span>&#36;</span>0.0051 per query, more than GPT-5.1 direct at <span>&#36;</span>0.0045.<sup>1</sup>
 
-Two examples show the range.
+Two cases illustrate the trade-offs.
 
-**It works: the Kendeda caption.** *"A caption says this building opened in 2021. Is that accurate?"* Jev called it hard (0.98). For hard factual questions, Gemma 3 4B's expected quality drops, so Balanced moved up to Gemma 4 31B:
+**Kendeda caption.** Asked whether the building "opened in 2021," Jev rated the query hard (0.98), and Balanced chose Gemma 4 31B:
 
 | Strategy | Model | Right? | Cost per 1,000 |
 |---|---|---|---|
@@ -177,7 +181,7 @@ Two examples show the range.
 | Balanced | Gemma 4 31B | Yes: not accurate | <span>&#36;</span>0.109 |
 | Intelligence | GPT-5.1 | Yes: not accurate | <span>&#36;</span>3.645 |
 
-**It fails: Coda against George Tower.** *"What changed between these two images?"* The photos show two different glass towers in Tech Square. Jev called it hard (0.65), and the time-comparison prompt assumes one place:
+**Coda and George Tower.** Asked what changed between photos of two different Tech Square towers, Jev rated the query hard (0.65), but the time-comparison prompt assumed one building:
 
 | Strategy | Model | Right? | Cost per 1,000 |
 |---|---|---|---|
@@ -185,7 +189,7 @@ Two examples show the range.
 | Balanced | Gemma 4 31B | No: no change | <span>&#36;</span>0.134 |
 | Intelligence | GPT-5.1 | No: no change | <span>&#36;</span>4.884 |
 
-Shared glass architecture and a "Technology Square" sign led both stronger models to "same complex". No step checks whether the two photos show the same place before asking what changed. The fix to test is to run cross-view matching before every time comparison.
+Similar glass facades and a "Technology Square" sign led both stronger models to answer "no change." The pipeline does not verify that the images show the same place first; that is the next fix to test.
 
 ### Related work
 
@@ -194,7 +198,7 @@ Text-only routers choose among LLMs from the prompt. MapEvolve also needs image-
 | Work | What it routes, and how | What differs for MapEvolve |
 |---|---|---|
 | [FrugalGPT](https://arxiv.org/abs/2305.05176) (2023) | A cascade of LLMs that escalates when an answer scores low | Picks one model up front, so it pays for one call |
-| [Hybrid LLM](https://arxiv.org/abs/2404.14618) (2024) | A trained classifier sends each query to a small or a large model | Chooses among 15 models and can decline |
+| [Hybrid LLM](https://arxiv.org/abs/2404.14618) (2024) | A trained classifier sends each query to a small or a large model | Chooses among 14 models and can decline |
 | [RouteLLM](https://arxiv.org/abs/2406.18665) (2024) | Strong-or-weak routing learned from human preference data | No learned router; a score table and thresholds only |
 | [RouterBench](https://arxiv.org/abs/2403.12031) (2024) | A benchmark of 405K outcomes across LLMs, with the AIQ metric | We have not computed AIQ (see below) |
 | [LLMRouterBench](https://arxiv.org/abs/2601.07206) (ACL Findings 2026) | Finds many routers fail to beat the best single model | Why we always report Intelligence and Economy |
@@ -208,23 +212,20 @@ RouterBench's AIQ is the area under a router's cost-quality curve. Plot each str
 
 ### Limitations
 
-- **One campus, one run.** The test covers 192 queries on one campus, from a single run at temperature 0.
-- **Part of the test set was used for tuning.** The 192 queries include 109 from development buildings. On the 83 held-out queries, Balanced answers 63.9% (53) and Intelligence 68.7% (57). The single-image split was assigned after its run, and 34 of those cases reuse earlier images.
-- **Labels and grading.** The single-image references were drafted by an AI model and still await human review. GPT-5.1 graded the validation answers behind the score table, and it is also the strongest model in the pool, so it may favour its own answers.
-- **Cost.** The headline counts VLM calls only. It leaves out Jev, retries and evaluation. On the image-pair set, GPT-5.1 was called directly and its cost is estimated from token counts, while the other calls use OpenRouter-reported cost. The cost table can go stale as prices change.
-- **Pool size.** Fifteen models were eligible at test time, but the validation set covered 14 of them. Kimi K2.5 was scored from a 6-case fallback. [VERIFY: confirm whether to describe the pool as 14 or 15 VLMs]
-- **Easy queries sometimes go to stronger models**, which costs more than needed.
-- **Latency.** We have not yet diagnosed the router's latency overhead, so we make no latency claim.
-- **Time comparison is weak for every strategy.** Intelligence's 64.3% (27 of 42) is the best of the three.
-- **The retrieval step is a scope check, and only a pilot.** Before answering, MapEvolve can search a local campus image index (SIFT and RANSAC, accepting a match only with at least 40 inliers and an inlier ratio of at least 0.70). This keeps the system to Georgia Tech landmarks, which limits misuse of an expensive system for unrelated requests. In the pilot, 18 Tech Tower queries against 66 campus images returned 3 matches and 15 abstentions, with no false positives. The corpus is too small to show this works in general.
+- **Small, narrow evaluation.** One campus, one run at temperature 0. Of 192 queries, 109 came from development buildings; on the 83 held-out queries, Balanced scored 63.9% (53) vs. Intelligence's 68.7% (57). The single-image split was assigned after its run, and 34 cases reuse earlier images.
+- **Labels and grading.** AI-drafted single-image references await human review. GPT-5.1 graded the validation answers and may favour its own outputs.
+- **Incomplete costs.** Headline costs exclude Jev, retries and evaluation. GPT-5.1 costs use token estimates; other calls use OpenRouter reports. Prices change.
+- **Fourteen-model pool.** One model's score relied on a six-case fallback, so its estimate is uncertain.
+- **Routing and latency.** Easy queries sometimes get stronger models than needed. Router overhead is not diagnosed, so we make no latency claim. Time comparison remains weak for every strategy (best: Intelligence, 27/42).
+- **Scope check is preliminary.** A local campus-image search requires at least 40 SIFT/RANSAC inliers and a 0.70 inlier ratio. In a pilot of 18 Tech Tower queries against 66 images, it matched 3 and abstained on 15, with no false positives. This small corpus cannot establish general reliability.
 
 ### What we'd test next
 
-The next step is to route sub-tasks, not whole queries: split a query into steps, send each to the best model, and pass results along in sequence or in parallel. The Coda and George Tower failure is already a two-step workflow in disguise. The first experiment is to run cross-view matching before every time comparison and only ask what changed if the two photos show the same building. After that, FrugalGPT-style cascades could use a second model only when the first answer looks weak.
+Next, we will route sub-tasks: verify that two images show the same place before asking what changed, then test a cascade that calls a second model only when the first answer looks weak.
 
 ### References
 
-1. Deck from the MapEvolve final presentation, December 2026: judge comparison and oracle on a separate set of 53 cases (41 world landmarks, 12 Georgia Tech), mean judge score 0–4. These numbers come from a different test set and metric than the 192-query results and are not combined with them.
+1. Deck from the MapEvolve final presentation, December 2026: judge comparison and oracle on a separate set of 53 cases (41 world landmarks, 12 Georgia Tech), mean judge score 0–4.
 2. Fei Wang et al. MuirBench: A Comprehensive Benchmark for Robust Multi-image Understanding. ICLR, 2025. [arXiv:2406.09411](https://arxiv.org/abs/2406.09411).
 
-Model prices are OpenRouter list prices from November 2026. The 192-query results come from the [aligned binary results report](https://github.com/kpatherya/mapevolve/blob/benchmarking-factual-landmarking/reports/mapevolve-aligned-binary-results.html) in the MapEvolve repository.
+Model prices are OpenRouter list prices from November 2026. The 192-query results come from the [results report](https://github.com/kpatherya/mapevolve/blob/benchmarking-factual-landmarking/reports/mapevolve-aligned-binary-results.html) in the MapEvolve repository.
