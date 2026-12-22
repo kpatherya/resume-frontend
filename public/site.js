@@ -1,5 +1,6 @@
 const MANIFEST_URL = "/data/project-manifest.json";
-const HIGHLIGHT_ACTION_LABELS = ["project page", "arXiV", "code", "demo"];
+// A card gets the yellow highlight when one of its links has this label.
+const HIGHLIGHT_ACTION_LABEL = "arXiV";
 const NEWS_INITIAL_SHOW = 3;
 const NEWS_SHOW_MORE = 10;
 const NEWS_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -148,8 +149,7 @@ function renderAuthors(authors) {
 }
 
 function hasHighlightActions(project) {
-  const labels = new Set(["project page", ...project.actions.map((action) => action.label)]);
-  return HIGHLIGHT_ACTION_LABELS.every((label) => labels.has(label));
+  return project.actions.some((action) => action.label === HIGHLIGHT_ACTION_LABEL);
 }
 
 function renderProjectCard(project) {
