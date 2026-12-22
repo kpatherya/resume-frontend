@@ -1,5 +1,5 @@
 const MANIFEST_URL = "/data/project-manifest.json";
-const HIGHLIGHT_ACTION_LABELS = ["project page", "arXiV", "code", "demo", "blog"];
+const HIGHLIGHT_ACTION_LABELS = ["project page", "arXiV", "code", "demo"];
 const NEWS_INITIAL_SHOW = 3;
 const NEWS_SHOW_MORE = 10;
 const NEWS_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
