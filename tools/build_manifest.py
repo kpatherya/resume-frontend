@@ -43,7 +43,7 @@ REQUIRED_FIELDS = (
     "limitations",
 )
 LIST_FIELDS = ("pipeline", "evidence")
-VALID_TIERS = ("featured", "supporting")
+VALID_TIERS = ("publication", "featured", "supporting")
 
 
 def load_json(path: Path) -> dict:

@@ -202,11 +202,14 @@ function renderProjectCard(project) {
 }
 
 function renderProjects(projects) {
-  const featured = document.querySelector("#featured-projects");
-  const supporting = document.querySelector("#supporting-projects");
+  const destinations = {
+    publication: document.querySelector("#publication-projects"),
+    featured: document.querySelector("#featured-projects"),
+    supporting: document.querySelector("#supporting-projects"),
+  };
 
   projects.forEach((project) => {
-    const destination = project.tier === "featured" ? featured : supporting;
+    const destination = destinations[project.tier] ?? destinations.supporting;
     destination.append(renderProjectCard(project));
   });
 }
@@ -216,7 +219,7 @@ function renderLoadError() {
     createElement("p", "load-error", "The profile could not be loaded. Please refresh the page."),
   );
   const message = createElement("p", "load-error", "The project catalog could not be loaded. Please refresh the page.");
-  document.querySelector("#featured-projects").replaceChildren(message);
+  document.querySelector("#publication-projects").replaceChildren(message);
   document.querySelector("#news-content").replaceChildren(
     createElement("p", "load-error", "The latest news could not be loaded. Please refresh the page."),
   );

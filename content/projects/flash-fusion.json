@@ -1,7 +1,7 @@
 {
   "slug": "flash-fusion",
-  "tier": "featured",
-  "status": "In submission",
+  "tier": "publication",
+  "status": "Under revision",
   "title": "Flash-Fusion",
   "paperTitle": "Flash-Fusion: Fast, Expressive Queries over Sensor Streams",
   "isNew": true,
@@ -30,7 +30,7 @@
     "92.2% query accuracy versus 76.1% for the strongest baseline, ReAct.",
     "Queries complete 7x faster while consuming 5x fewer tokens; plan reuse lowers query cost by 2.1x versus planning from scratch."
   ],
-  "limitations": "This is an active research prototype under submission. Queries are limited to the data fields and operators supported by the framework, and plan-cache reuse depends on finding a compatible validated plan.",
+  "limitations": "This is an active research prototype under revision. Queries are limited to the data fields and operators supported by the framework, and plan-cache reuse depends on finding a compatible validated plan.",
   "image": {
     "src": "/assets/flash/flash-canva-gen.gif",
     "alt": "Flash-Fusion architecture showing the sensor query planning and execution workflow"

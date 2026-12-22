@@ -1,11 +1,11 @@
 {
   "slug": "sting-sense",
-  "tier": "featured",
+  "tier": "publication",
   "status": "Research prototype",
   "title": "Sting-Sense",
   "eyebrow": "Transportation sensing",
-  "headline": "Bus telemetry for route and congestion analysis",
-  "summary": "Sting-Sense turns bus GPS and IMU data into route-level views of road quality and congestion. Its Streamlit and Folium workflow connects collected route data, traffic categorization, and interactive maps for transit-focused analysis.",
+  "headline": "Low-cost natural-language queries over bus fleet telemetry",
+  "summary": "Sting-Sense is an edge-cloud system for asking natural-language questions about bus telemetry. The edge summarizes sensor readings before sending them, and the cloud clusters driving behavior and builds compact LLM prompts. On a university bus fleet, it cuts latency by 95% and token usage and cost by 98% compared with sending raw data to an LLM.",
   "authors": [
     "Kausar Patherya",
     "Yu Wang",
@@ -19,24 +19,23 @@
     "Ashutosh Dhekne",
     "Francisco Romero"
   ],
-  "problem": "Transit telemetry is distributed across location and inertial streams, making route-level road quality and congestion patterns difficult to inspect together.",
-  "contribution": "An application-oriented analytics workflow that combines collected GPS and IMU route data with traffic scoring, time filtering, and interactive map views.",
+  "problem": "Bus telemetry is too large and too low-level to send directly to a language model. Raw readings overflow context windows, cost grows with data volume, and latency grows with input size. Raw GPS and accelerometer values also carry no meaning on their own, which leads to vague or hallucinated answers.",
+  "contribution": "An end-to-end system that summarizes accelerometer and GPS data on the device, clusters the summaries in the cloud into five driving profiles from Calm to Very Aggressive, and answers each query by retrieving only the relevant cluster statistics, mapping them to campus landmarks, and checking the response against the source data.",
   "pipeline": [
-    "Load collected route and sensor CSV data.",
-    "Filter observations by route and time window.",
-    "Categorize traffic and route-level sensing signals.",
-    "Present results through Streamlit and Folium maps."
+    "Summarize each 3-second sensor window on the device into mean, variance and percentile features, with GPS and time context.",
+    "Store the summaries in the cloud and group them with K-Means into five driving profiles.",
+    "Match the query to an analytical task, retrieve the relevant cluster statistics, and map them to campus landmarks.",
+    "Build a compact prompt and check the response's numbers, place names and tone against the data."
   ],
   "evidence": [
-    "Collected route CSV files under real_data/.",
-    "A generated interactive map artifact.",
-    "Runnable Streamlit and map application entry points.",
-    "The Flash-Fusion v1 preprint extends this sensor-driven transportation analysis into a natural-language IoT workflow."
+    "A deployment on a university bus over 2 hours and 14 minutes, collecting 2,648 data points (1.06 MB).",
+    "95% lower latency and 98% fewer tokens and lower cost than sending raw data to Llama 3.1 8B, across five fleet queries run three times each. Prompts stay under 500 tokens, against over 30,000 for the baseline.",
+    "Edge aggregation shrinks each transmission by 73.5%, and the five driving clusters reach a silhouette score of 0.616."
   ],
-  "limitations": "The root documentation is currently minimal. The linked preprint reflects the Sting-Sense-centered v1 system; a v2 aligned with the current Flash-Fusion submission is planned.",
+  "limitations": "This work appeared as arXiv v1 under the title Flash-Fusion; later versions under that name describe a different system. The evaluation covers one route over about two hours, queries map to a fixed set of analytical tasks, and GPS errors can place events off the road.",
   "image": {
-    "src": "/images/mci/stinger-run-img.png",
-    "alt": "Transit route visualization produced from Sting-Sense bus telemetry"
+    "src": "/assets/flash/flash-architecture.png",
+    "alt": "Sting-Sense query flow: a user's question is scored against task categories, a planner fetches clustered edge data and formats a summary, and the LLM answers from that summary."
   },
   "actions": [
     {
@@ -50,9 +49,9 @@
       "type": "demo"
     },
     {
-      "label": "blog",
-      "url": "/2024/12/13/mci-bus-analytics/index.html",
-      "type": "article"
+      "label": "arXiv v1",
+      "url": "https://arxiv.org/abs/2511.11885v1",
+      "type": "paper"
     }
   ]
 }

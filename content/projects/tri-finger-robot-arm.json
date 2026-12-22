@@ -1,7 +1,7 @@
 {
   "slug": "tri-finger-robot-arm",
   "tier": "supporting",
-  "status": "Research project",
+  "status": "Class project",
   "title": "Tri-Finger Robot Arm",
   "eyebrow": "Robot learning",
   "headline": "Deep reinforcement learning for visual pick-and-place manipulation",
