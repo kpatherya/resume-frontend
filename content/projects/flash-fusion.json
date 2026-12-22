@@ -4,6 +4,7 @@
   "status": "In submission",
   "title": "Flash-Fusion",
   "paperTitle": "Flash-Fusion: Fast, Expressive Queries over Sensor Streams",
+  "pageUrl": "https://flash-fusion.github.io/",
   "isNew": true,
   "eyebrow": "Reliable AI systems",
   "headline": "Fast, expressive queries over IoT sensor streams",
@@ -50,11 +51,6 @@
       "label": "demo",
       "url": "https://flash-fusion.vercel.app/",
       "type": "demo"
-    },
-    {
-      "label": "blog",
-      "url": "#",
-      "type": "article"
     }
   ]
 }

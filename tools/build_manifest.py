@@ -55,6 +55,27 @@ def load_json(path: Path) -> dict:
         raise SystemExit(f"invalid JSON in {path.relative_to(ROOT)}: {exc}")
 
 
+def is_http_url(url: object) -> bool:
+    """True for an absolute http(s) URL with a host and no whitespace or backslashes."""
+    if not isinstance(url, str):
+        return False
+    try:
+        parsed = urlsplit(url)
+        return (
+            parsed.scheme in ("http", "https")
+            and bool(parsed.hostname) and parsed.port != 0
+            and not any(char.isspace() or char == "\\" for char in url)
+        )
+    except ValueError:
+        return False
+
+
+def validate_page_url(data: dict, where: object) -> list[str]:
+    if "pageUrl" in data and not is_http_url(data["pageUrl"]):
+        return [f"{where}: 'pageUrl' must be an absolute HTTP(S) URL"]
+    return []
+
+
 def validate(project: Path, data: dict, expected_slug: str) -> list[str]:
     where = project.relative_to(ROOT)
     errors = []
@@ -72,6 +93,8 @@ def validate(project: Path, data: dict, expected_slug: str) -> list[str]:
         value = data.get(field)
         if value is not None and not isinstance(value, list):
             errors.append(f"{where}: '{field}' must be a list")
+
+    errors.extend(validate_page_url(data, where))
 
     if not (PAGE_DIR / expected_slug / "index.html").exists():
         errors.append(f"{where}: no page at public/projects/{expected_slug}/index.html")
@@ -96,17 +119,7 @@ def validate_fragments(content: object, where: str) -> list[str]:
             if field in fragment and not isinstance(fragment[field], bool):
                 errors.append(f"{part}: '{field}' must be a boolean")
         if "url" in fragment:
-            url = fragment["url"]
-            try:
-                parsed = urlsplit(url) if isinstance(url, str) else None
-                valid_url = (
-                    parsed is not None and parsed.scheme in ("http", "https")
-                    and bool(parsed.hostname) and parsed.port != 0
-                    and not any(char.isspace() or char == "\\" for char in url)
-                )
-            except ValueError:
-                valid_url = False
-            if not valid_url:
+            if not is_http_url(fragment["url"]):
                 errors.append(f"{part}: 'url' must be an absolute HTTP(S) URL")
     return errors
 
