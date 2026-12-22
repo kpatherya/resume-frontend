@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Sting-Sense: Asking Questions of Bus Telemetry with LLMs</title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="description" content="I like to write, design, code, and share some of the cool projects I'm working on. From AI to CrossFit, I'm all about pushing limits. This blog captures some of that. I try not to be boring, hope you had fun reading!">
+    <link rel="canonical" href="https://kausarpatherya.com/2026/12/21/sting-sense-llm-bus-telemetry/">
+    <link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Kausar Patherya posts" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+
+    <!-- Google Analytics -->
+    <script>
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+      ga('create', 'UA-3698471-23', 'auto');
+      ga('send', 'pageview');
+    </script>
+
+    <!-- KaTeX script -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/contrib/auto-render.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ]
+        });
+      });
+    </script>
+
+</head>
+
+
+    <body>
+
+    <header class="site-header">
+
+  <div class="wrap">
+
+    <div style="float:left; margin-top:10px; margin-right:10px;">
+    <a href="/feed.xml">
+      <img src="/assets/rssicon.svg" width="40">
+    </a>
+    </div>
+
+    <a class="site-title" href="/">Kausar Patherya</a>
+    
+    <nav class="site-nav">
+      <a href="#" class="menu-icon">
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+           viewBox="0 0 18 15" enable-background="new 0 0 18 15" xml:space="preserve">
+          <path fill="#505050" d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0
+            h15.031C17.335,0,18,0.665,18,1.484L18,1.484z"/>
+          <path fill="#505050" d="M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0c0-0.82,0.665-1.484,1.484-1.484
+            h15.031C17.335,6.031,18,6.696,18,7.516L18,7.516z"/>
+          <path fill="#505050" d="M18,13.516C18,14.335,17.335,15,16.516,15H1.484C0.665,15,0,14.335,0,13.516l0,0
+            c0-0.82,0.665-1.484,1.484-1.484h15.031C17.335,12.031,18,12.696,18,13.516L18,13.516z"/>
+        </svg>
+      </a>
+      <div class="trigger">
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+      </div>
+    </nav>
+  </div>
+
+</header>
+
+
+    <div class="page-content">
+      <div class="wrap">
+      <div class="post">
+
+  <header class="post-header">
+    <h1>Sting-Sense: Asking Questions of Bus Telemetry with LLMs</h1>
+    <p class="meta">Dec 21, 2026</p>
+  </header>
+
+  <article class="post-content">
+  <div style="text-align: center;">
+    <img src="/images/mci/stinger-run-img.png" width="60%" alt="A campus bus driving toward the camera" />
+    <em><br>Fig. 1. <b>Where the data comes from:</b> a campus bus. Sting-Sense collects GPS and accelerometer readings from vehicles like this one and lets people ask questions about them in plain language.</em>
+</div>
+
+<p>Picture a fleet manager responsible for a city&rsquo;s buses. To keep riders safe, they want to find aggressive driving, such as harsh braking and harsh acceleration. The buses already carry sensors that stream GPS and accelerometer readings. The question is how to get from those readings to an answer.</p>
+<p>Two things stand in the way.</p>
+<p><strong>Collecting the data is expensive.</strong> A data collection network needs hardware, connectivity and a cloud backend, and projects can take months and cost hundreds of thousands of dollars.<sup>1</sup> City-wide fleets produce terabytes of sensor data a day.<sup>2</sup> Most of it is too low-level to be useful as it stands.</p>
+<p><strong>Analyzing the data is slow.</strong> The usual route is an ETL pipeline into a database, followed by analysts writing queries to hunt for patterns. Telling sensor noise apart from an aggressive driving event takes technical and domain expertise, so the fleet manager ends up sitting with a data team and iterating on queries for hours or days.<sup>3,4</sup></p>
+<p>LLMs look like a way around the second problem. In principle, the manager could hand the sensor data to a model and ask about unsafe driving directly. In practice, raw telemetry is a poor fit for an LLM:</p>
+<ul>
+<li><strong>Context windows run out.</strong> Long time spans get truncated.</li>
+<li><strong>Cost grows with data volume.</strong> Every reading is billed as input tokens.</li>
+<li><strong>Latency grows with input size.</strong> Large prompts are too slow for interactive use.</li>
+</ul>
+<p>As a rough estimate, an enterprise IoT deployment that processes a trillion packets a year would generate about $1.25 \times 10^{13}$ tokens a month, or about <span>$</span>375M a month in input costs at standard API pricing. At that rate, even a one-million-token context window fills in about 0.21 seconds.</p>
+<p>Raw numbers also carry no meaning on their own. A prompt full of readings like <code>(33.7756, -88.3963)</code> and <code>(ax: 0.23, ay: -0.45, az: 9.81)</code> doesn&rsquo;t tell the model that the bus was <em>near Union Square</em> or that it was <em>driving smoothly</em>. Given data like that, LLMs fall back on surface-level matching or make things up.</p>
+<h3>What goes wrong with the obvious approach</h3>
+<p>Take a single bus on an 8-hour shift, sampled once per second. That&rsquo;s 28,800 data points. At roughly 20 tokens per point (coordinates, accelerometer values and a timestamp), one vehicle produces about 576,000 tokens per shift.</p>
+<p>The manager has to cut that down somehow, and every way of cutting it has a cost:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Tokens</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 points (about 1.5 minutes)</td>
+<td>~2,000</td>
+<td>Fast, but too narrow to see patterns like the morning rush</td>
+</tr>
+<tr>
+<td>5,000 points</td>
+<td>~100,000</td>
+<td><span>$</span>3.00 per query at <span>$</span>0.03 per 1,000 input tokens, several seconds of latency</td>
+</tr>
+<tr>
+<td>28,800 points (full shift)</td>
+<td>~576,000</td>
+<td><span>$</span>17.28 per query, near or past the context limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>The takeaway is that an LLM needs curated, high-level summaries, chosen for the question being asked. Today&rsquo;s workflows have no step that does that choosing.</p>
+<h3>How Sting-Sense works</h3>
+<div style="text-align: center;">
+    <img src="/assets/sting-sense/query-flow.png" width="95%" alt="Sting-Sense query flow: a user's question is scored against task categories, a planner fetches clustered edge data and formats a summary, and the LLM answers from that summary" />
+    <em><br>Fig. 2. <b>Sting-Sense at a glance:</b> sensor data is summarized on the device and grouped by driving behavior in the cloud. When a user asks a question, Sting-Sense works out which analysis it calls for and puts only the relevant summary into the LLM prompt. The hotspot values shown are an example.</em>
+</div>
+
+<p>Sting-Sense rests on two ideas.</p>
+<ol>
+<li><strong>Send summaries, not raw streams.</strong> The device on the bus summarizes its own readings, for example the mean and variance of acceleration over a 3-second window, and sends only that summary. This has to be done with care, because filtering too much hurts accuracy and means collecting the data again.</li>
+<li><strong>Plan the query before calling the LLM.</strong> Sting-Sense works out the analytical task from the user&rsquo;s question, pulls the matching slice of data, and picks a representation for it, such as summaries, counts or named places. Only then does it call the model.</li>
+</ol>
+<p>The system has three tiers.</p>
+<div style="text-align: center;">
+    <img src="/assets/sting-sense/three-tier-architecture.png" width="80%" alt="Sting-Sense three-tier architecture: an edge tier for sensing and on-device processing, a cloud tier for ingestion, storage and queries, and an LLM query engine that answers natural-language questions from query-aware summaries" />
+    <em><br>Fig. 3. <b>Three tiers:</b> the edge reduces data volume on the device, the cloud stores and clusters the summaries, and the LLM query engine turns them into answers.</em>
+</div>
+
+<p><strong>Edge tier: from raw signals to summaries.</strong> The hardware needs to sample the accelerometer at 20 Hz or more and GPS at 1 Hz or more. It also needs to compute statistics on the device, connect over a low-power network, and run on battery for long stretches. At 20 Hz, raw accelerometer data comes to about 39.5 MB per day, plus 11.9 MB of GPS data. Sending all of it would drain batteries and run up cellular costs.</p>
+<p>Instead, the device groups readings into fixed windows. In each window, it computes the acceleration magnitude $\sqrt{x^2 + y^2 + z^2}$ and sends the mean, the variance and the p1, p10, p90 and p99 percentiles for each axis. The mean and variance capture routine driving, and the percentiles capture outliers. Harsh braking and acceleration play out over several seconds,<sup>5</sup> so windowed statistics still capture them.</p>
+<p><strong>Cloud tier: from summaries to driving profiles.</strong> The summaries land in object storage, organized by vehicle and timestamp, and are queried with serverless SQL. Readings with poor GPS fixes are filtered out before any analysis that depends on location.</p>
+<p>The harder job is connecting a question like <em>&ldquo;Where is driving aggressive?&rdquo;</em> to the right subset of the data. Sting-Sense does this by clustering the data ahead of time. Each window gets two features:</p>
+<ul>
+<li><strong>Extreme event magnitude</strong>, the norm of the 99th-percentile acceleration across axes: $\sqrt{x_{p99}^2 + y_{p99}^2 + z_{p99}^2}$. It captures sudden maneuvers such as sharp turns and harsh braking.</li>
+<li><strong>Instability score</strong>, the variance of acceleration magnitude. It measures how smooth the motion is.</li>
+</ul>
+<p>Both features are normalized to Z-scores, and K-Means groups the windows into $k = 5$ driving profiles: <em>Calm</em>, <em>Moderate</em>, <em>Slightly Unstable</em>, <em>Aggressive</em> and <em>Very Aggressive</em>. The number five comes from the categories transportation safety officers already use, and an elbow analysis confirmed it.</p>
+<p>Clustering helps in two ways. It gives the system and the user a shared vocabulary, because a low-instability cluster can simply be called <em>Calm</em>. And the clusters are built once and reused for many queries, much like an index.<sup>6</sup> Building profiles per query would be too slow for interactive use. Sting-Sense builds them offline from historical data and refreshes them on a schedule or when the data drifts. The centroids are versioned, so the same analysis gives the same result.</p>
+<p>The same pattern carries over to other domains. A factory might use <em>Normal Operation</em>, <em>Degraded</em> and <em>Critical</em>, and a smart building might use <em>Peak Load</em>, <em>Reduced Load</em> and <em>Standby</em>.</p>
+<p><strong>LLM query engine: from profiles to answers.</strong> Users ask questions such as <em>&ldquo;Where is driving most dangerous?&rdquo;</em> Sting-Sense handles three steps:</p>
+<ol>
+<li><strong>Find the task.</strong> It matches the question to a fixed set of analytical tasks. For example, <em>idle spots</em> and <em>wait duration</em> both map to dwell-time analysis. This matching is simple, but it is fast and deterministic.</li>
+<li><strong>Get the data.</strong> Each task has its own aggregation function over the clustered data. For aggressive driving, it finds the locations with the most <em>Aggressive</em> labels, computes their average instability, and maps them to named campus landmarks.</li>
+<li><strong>Build the prompt.</strong> It turns the result into a short summary block and puts it into a prompt template for that task. For example:</li>
+</ol>
+<blockquote>
+<p><strong>Aggressive Driving Summary</strong> (example)<br>
+Total events: 2,450 · Observation window: 2024-10-21 14:00–15:30 UTC<br>
+Location A: 15 events, instability 0.87 · Location B: 11 events, instability 0.75 · Location C: 8 events, instability 0.81</p>
+</blockquote>
+<p>That context usually takes 50 to 100 tokens instead of tens of thousands. The LLM does the part it is good at, which is writing the answer in plain language, and skips the part it is bad at, which is arithmetic over raw numbers.</p>
+<p>Sting-Sense uses Llama 3.1 8B.<sup>7</sup> Questions about all the data use a temperature of 0.7 and a 500-token limit. Explanations of a single event use 0.5 and 150 tokens, to keep them short and factual. Responses are cached under a hash of the prompt, so repeating a question doesn&rsquo;t call the API again.</p>
+<p><strong>Checking the answer.</strong> LLMs can misstate counts, invent street names or describe a calm event in alarming terms. So Sting-Sense checks every response in three ways:</p>
+<ul>
+<li><strong>Numbers:</strong> every number must match the data in the prompt.</li>
+<li><strong>Places:</strong> every place name must appear in a provided directory of landmarks.</li>
+<li><strong>Tone:</strong> the wording must fit the event&rsquo;s driving profile.</li>
+</ul>
+<p>Each issue found lowers a confidence score:</p>
+<p>$$S = \max(0,\; 100 - 20 \times N_{\text{issues}})$$</p>
+<p>Responses scoring 80 or more can go straight to the user. Responses below 60 can be flagged for review or retried with a different prompt.</p>
+<p><strong>Explaining a single event.</strong> Users can also click a single point on the map. For a sudden braking event, for example, Sting-Sense finds the closest landmark (<em>Library Crosswalk</em>) and looks at nearby points within 100 meters for local patterns. It then combines the event&rsquo;s driving profile, its location and that local context into one prompt.</p>
+<h3>Implementation</h3>
+<p>Sting-Sense is about 4,000 lines of code: about 1,000 lines of C for the edge firmware, 300 lines of Python and SQL for the cloud pipeline, and 3,000 lines of Python for the query interface.</p>
+<ul>
+<li><strong>Hardware:</strong> a Nordic nRF9160 System-in-Package on an Actinius Icarus board. It combines an Arm Cortex-M33 processor, an LTE-M/NB-IoT modem with power-saving modes, a GPS receiver and a LIS2DH12 3-axis accelerometer. Comparable modules include the Quectel BG95-M3, u-blox SARA-R5 and Sierra Wireless HL78.</li>
+<li><strong>Firmware:</strong> Zephyr RTOS. Event-driven work queues and circular buffers keep data collection separate from processing, so no readings are lost when transmission is delayed.</li>
+<li><strong>Cloud:</strong> a Python bridge forwards data to AWS. Amazon S3 serves as the data lake, and Athena queries it with SQL.</li>
+</ul>
+<h3>How well it works</h3>
+<p>We installed the edge module on a bus in a university fleet, on its busiest route, for 2 hours and 14 minutes. It recorded 2,648 data points (1.06 MB). We wrote five questions a fleet manager might ask, covering aggressive driving, dwell time, counting moderate driving, route efficiency and patterns around one location. We ran each question three times, in random order.</p>
+<p>The baseline, <strong>LLM Only</strong>, sends telemetry straight to the same model. The data doesn&rsquo;t fit in one prompt, so LLM Only shortens the JSON keys, splits the data into chunks of about 3,000 tokens, and samples up to 5 chunks spread across the dataset. It extracts observations from each chunk and then combines them into one answer. This chunk-then-combine approach is a common way to handle documents longer than the context window.<sup>8</sup> Costs use Groq&rsquo;s pricing for Llama 3.1 8B: <span>$</span>0.05 per million input tokens and <span>$</span>0.08 per million output tokens.<sup>9</sup></p>
+<p><strong>Latency.</strong> Sting-Sense answers in under a second, with 95% lower latency than LLM Only. It makes a single API call, while LLM Only makes six (five chunks plus the combining step). The Sting-Sense prompt is also a few hundred tokens instead of tens of thousands.</p>
+<div style="text-align: center;">
+    <img src="/assets/sting-sense/latency-comparison.png" width="85%" alt="Bar chart of query latency for five questions: Sting-Sense takes 0.21 to 0.25 seconds, while LLM Only takes 4.60 to 6.30 seconds" />
+    <em><br>Fig. 4. <b>Latency:</b> Sting-Sense against LLM Only across the five questions. Whiskers show the minimum and maximum over three runs.</em>
+</div>
+
+<p><strong>Tokens and cost.</strong> Sting-Sense prompts stay under 500 tokens. LLM Only uses over 30,000 tokens per question across its six calls. Because cost follows token count, both drop by about 98%.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Sting-Sense tokens</th>
+<th>LLM Only tokens</th>
+<th>Reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aggressive driving</td>
+<td>423</td>
+<td>30,956</td>
+<td>98.3%</td>
+</tr>
+<tr>
+<td>Dwell time</td>
+<td>505</td>
+<td>31,820</td>
+<td>98.2%</td>
+</tr>
+<tr>
+<td>Moderate behavior</td>
+<td>384</td>
+<td>31,323</td>
+<td>98.5%</td>
+</tr>
+<tr>
+<td>Route efficiency</td>
+<td>363</td>
+<td>31,423</td>
+<td>98.6%</td>
+</tr>
+<tr>
+<td>Spatial patterns</td>
+<td>406</td>
+<td>31,135</td>
+<td>98.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Answer quality.</strong> Sting-Sense answers name real places and report counts from the whole dataset. Asked about dwell time, it reports <em>&ldquo;170.6 minutes near West Campus Housing&rdquo;</em> and suggests causes such as traffic or pedestrian congestion. Asked to count moderate driving, it finds all 593 instances.</p>
+<p>LLM Only returns raw coordinates and warns in every answer that it saw only part of the data. For the counting question, it reports 27 instances and adds that <em>&ldquo;these instances are not representative of the entire dataset.&rdquo;</em> It also uses words like <em>chunks</em> and <em>sampled</em>, which expose its sampling to the user.</p>
+<div style="text-align: center;">
+    <img src="/assets/sting-sense/response-comparison.png" width="95%" alt="Side-by-side answers to three questions: Sting-Sense names places and gives complete counts, while LLM Only gives raw coordinates, partial samples and chunking jargon" />
+    <em><br>Fig. 5. <b>Answers side by side:</b> Sting-Sense names places and uses the whole dataset. LLM Only returns coordinates, warns about partial data and talks about chunks.</em>
+</div>
+
+<p>The difference comes from splitting the work. Sting-Sense does the statistics before the call, so the model only has to write. LLM Only has to be both analyst and writer working from raw telemetry, and it does both jobs worse.</p>
+<p><strong>Edge aggregation.</strong> The accelerometer sampled at 20 Hz and GPS at 1 Hz. Three-second windows are long enough to capture a whole maneuver. At 30 mph, a bus covers about 40 m in 3 seconds, which is small enough to tie an event to an intersection or road segment.</p>
+<p>Sent raw, each 3-second window would be 1,584 bytes: 1,440 from the accelerometer and 144 from GPS. The aggregated packets average 420 bytes, a 73.5% reduction per transmission. Over the full run, a raw system would have sent about 4.00 MB, against 1.06 MB for Sting-Sense. Clustering, route efficiency and anomaly detection all still run on the transmitted statistics.</p>
+<p><strong>Driving profiles.</strong> Most driving falls in the middle, and aggressive driving is a rare tail:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Events</th>
+<th>Instability</th>
+<th>Extreme event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calm</td>
+<td>186</td>
+<td>0.09</td>
+<td>10.32</td>
+</tr>
+<tr>
+<td>Moderate</td>
+<td>593</td>
+<td>0.16</td>
+<td>10.97</td>
+</tr>
+<tr>
+<td>Slightly Unstable</td>
+<td>260</td>
+<td>0.16</td>
+<td>11.65</td>
+</tr>
+<tr>
+<td>Aggressive</td>
+<td>164</td>
+<td>0.48</td>
+<td>13.56</td>
+</tr>
+<tr>
+<td>Very Aggressive</td>
+<td>16</td>
+<td>5.87</td>
+<td>17.98</td>
+</tr>
+</tbody>
+</table></div>
+<div style="text-align: center;">
+    <img src="/assets/sting-sense/cluster-separation.png" width="70%" alt="Scatter plot of extreme event magnitude against instability score on a log scale, with points colored by driving profile and black crosses marking cluster centroids" />
+    <em><br>Fig. 6. <b>The five profiles in feature space:</b> Calm sits in the bottom left and Very Aggressive is an outlier in the top right. The crosses mark the centroids.</em>
+</div>
+
+<p>The profiles separate cleanly, with a silhouette score of 0.616. A score above 0.5 indicates a reasonable structure. The two features work well together: instability measures overall smoothness, and extreme event magnitude measures peak force.</p>
+<h3>Limitations</h3>
+<ul>
+<li><strong>One route, one short run.</strong> The evaluation covers one bus route over about two hours.</li>
+<li><strong>A fixed set of tasks.</strong> Questions map to a fixed set of analytical tasks. A future version could have an LLM propose those tasks from a short description of the domain.</li>
+<li><strong>GPS error.</strong> Some points land on sidewalks or building fronts even though the bus stayed on its route. Multipath and non-line-of-sight signals can shift positions by several meters in dense areas,<sup>10</sup> which matters when deciding whether an event happened at an intersection or next to it. LIDAR odometry or 3D map matching could correct for this.</li>
+<li><strong>Rare events.</strong> <em>Very Aggressive</em> events are only 1.31% of the data. Sting-Sense still caught them, but one-class classification or synthetic data from GANs could make detection more robust.</li>
+</ul>
+<h3>Takeaway</h3>
+<p>Sting-Sense is an end-to-end system with three parts. An edge module cuts data transmission by 73.5%. A cloud backend groups driving behavior into profiles without labels. A query engine grounds LLM answers in that data. On a campus bus, it reduced latency by 95% and token usage by 98% compared with prompting an LLM on raw data. Doing the statistics before the call, and giving the model a short summary chosen for the question, is what makes LLM analysis of sensor streams practical and affordable.</p>
+<p>The code is on <a href="https://github.com/kpatherya/sting-sense">GitHub</a>, and there is a <a href="https://sting-sense.vercel.app/">live demo</a>.</p>
+<h3>References</h3>
+<ol>
+<li>Emmanuel Ogundare. Understanding the mediating role of artificial intelligence in urban transportation planning for smart city development and its implications for the United States. International Journal of Innovative Science and Research Technology, 2024.</li>
+<li>Li Zhu, Fei Richard Yu, Yige Wang, Bin Ning and Tao Tang. Big data analytics in intelligent transportation systems: A survey. IEEE Transactions on Intelligent Transportation Systems, 2018.</li>
+<li>Florian Endel and Harald Piringer. Data Wrangling: Making data useful again. IFAC-PapersOnLine, 2015.</li>
+<li>Gil Press. Cleaning Big Data: Most Time-Consuming, Least Enjoyable Data Science Task, Survey Says. Forbes, 2016.</li>
+<li>Reinier J. Jansen and Simone Wesseling. Harsh braking by truck drivers: A comparison of thresholds and driving contexts using naturalistic driving data. Humanist Conference, 2018.</li>
+<li>Daniel Kang, John Guibas, Peter Bailis, Tatsunori Hashimoto and Matei Zaharia. Semantic Indexes for Machine Learning-based Queries over Unstructured Data. SIGMOD, 2022.</li>
+<li>Aaron Grattafiori et al. The Llama 3 Herd of Models. arXiv:2407.21783, 2024.</li>
+<li>Yushi Bai et al. LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding. ACL, 2024.</li>
+<li>Groq. On-demand pricing for tokens-as-a-service. https://groq.com/pricing.</li>
+<li>Malek Karaim, Mohamed Elsheikh and Aboelmagd Noureldin. GNSS error sources. In Multifunctional Operation and Application of GPS, 2018.</li>
+</ol>
+</article>
+
+  <!-- mathjax -->
+  
+  
+  <!-- disqus comments -->
+ 
+  
+</div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+
+  <div class="wrap">
+
+    <!-- <h2 class="footer-heading">Kausar Patherya</h2> -->
+
+    <div class="footer-col-1 column">
+      <ul>
+        <li>Kausar Patherya</li>
+        <!-- <li><a href="mailto:"></a></li> -->
+      </ul>
+    </div>
+
+    <div class="footer-col-2 column">
+      <ul>
+        <li>
+          <a href="https://github.com/kpatherya">
+            <span class="icon github">
+              <svg version="1.1" class="github-icon-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                 viewBox="0 0 16 16" enable-background="new 0 0 16 16" xml:space="preserve">
+                <path fill-rule="evenodd" clip-rule="evenodd" fill="#C2C2C2" d="M7.999,0.431c-4.285,0-7.76,3.474-7.76,7.761
+                c0,3.428,2.223,6.337,5.307,7.363c0.388,0.071,0.53-0.168,0.53-0.374c0-0.184-0.007-0.672-0.01-1.32
+                c-2.159,0.469-2.614-1.04-2.614-1.04c-0.353-0.896-0.862-1.135-0.862-1.135c-0.705-0.481,0.053-0.472,0.053-0.472
+                c0.779,0.055,1.189,0.8,1.189,0.8c0.692,1.186,1.816,0.843,2.258,0.645c0.071-0.502,0.271-0.843,0.493-1.037
+                C4.86,11.425,3.049,10.76,3.049,7.786c0-0.847,0.302-1.54,0.799-2.082C3.768,5.507,3.501,4.718,3.924,3.65
+                c0,0,0.652-0.209,2.134,0.796C6.677,4.273,7.34,4.187,8,4.184c0.659,0.003,1.323,0.089,1.943,0.261
+                c1.482-1.004,2.132-0.796,2.132-0.796c0.423,1.068,0.157,1.857,0.077,2.054c0.497,0.542,0.798,1.235,0.798,2.082
+                c0,2.981-1.814,3.637-3.543,3.829c0.279,0.24,0.527,0.713,0.527,1.437c0,1.037-0.01,1.874-0.01,2.129
+                c0,0.208,0.14,0.449,0.534,0.373c3.081-1.028,5.302-3.935,5.302-7.362C15.76,3.906,12.285,0.431,7.999,0.431z"/>
+              </svg>
+            </span>
+            <span class="username">kpatherya</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="https://linkedin.com/in/kpatherya">
+            <span class="icon linkedin">
+              <svg style="filter: grayscale(50%);" class="linkedin-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#0A66C2">
+                <rect width="24" height="24" fill="#D3D3D3"/>
+                <path d="M20.45,20.45H17.1v-5.21c0-1.25-0.02-2.85-1.74-2.85c-1.74,0-2.01,1.36-2.01,2.76v5.3h-3.35V9.5h3.22v1.47h0.04 c0.45-0.85,1.54-1.74,3.18-1.74c3.4,0,4.03,2.24,4.03,5.15L20.45,20.45L20.45,20.45z M5.95,8.03c-1.08,0-1.95-0.88-1.95-1.95 c0-1.08,0.87-1.95,1.95-1.95c1.07,0,1.95,0.87,1.95,1.95C7.9,7.15,7.02,8.03,5.95,8.03z M7.63,20.45H4.27V9.5h3.36V20.45z" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span class="username">kpatherya</span>
+          </a>
+        </li>
+        
+        <li>
+          <a href="https://www.youtube.com/@gatechai">
+          <span class="icon youtube">
+          <svg version="1.1" class="youtube-icon-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 16 16" width="16" height="16" enable-background="new 0 0 16 16" xml:space="preserve">
+          <path fill="#C2C2C2" d="M15.8,4.8c-0.2-1.3-0.8-2.2-2.2-2.4C11.4,2,8,2,8,2S4.6,2,2.4,2.4C1,2.6,0.3,3.5,0.2,4.8C0,6.1,0,8,0,8 s0,1.9,0.2,3.2c0.2,1.3,0.8,2.2,2.2,2.4C4.6,14,8,14,8,14s3.4,0,5.6-0.4c1.4-0.3,2-1.1,2.2-2.4C16,9.9,16,8,16,8S16,6.1,15.8,4.8z M6,11V5l5,3L6,11z"/>
+          </svg>
+          </span>
+          <span class="username">gatechai</span>
+          </a>
+          </li>
+          <li>
+          <a href="https://creators.spotify.com/pod/show/gatechai">
+          <span class="icon spotify">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#C2C2C2" class="bi bi-spotify" viewBox="0 0 16 16"> <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.669 11.538a.5.5 0 0 1-.686.165c-1.879-1.147-4.243-1.407-7.028-.77a.499.499 0 0 1-.222-.973c3.048-.696 5.662-.397 7.77.892a.5.5 0 0 1 .166.686m.979-2.178a.624.624 0 0 1-.858.205c-2.15-1.321-5.428-1.704-7.972-.932a.625.625 0 0 1-.362-1.194c2.905-.881 6.517-.454 8.986 1.063a.624.624 0 0 1 .206.858m.084-2.268C10.154 5.56 5.9 5.419 3.438 6.166a.748.748 0 1 1-.434-1.432c2.825-.857 7.523-.692 10.492 1.07a.747.747 0 1 1-.764 1.288"/> </svg>
+          <!-- <svg version="1.1" class="spotify-icon-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 16 16" width="16" height="16" enable-background="new 0 0 16 16" xml:space="preserve">
+          <path fill="#C2C2C2" d="M8,0C3.6,0,0,3.6,0,8s3.6,8,8,8s8-3.6,8-8S12.4,0,8,0z M11.7,11.5c-0.1,0.2-0.3,0.3-0.5,0.3 c-0.1,0-0.2,0-0.3-0.1C9.6,11.1,8.2,10.8,6.8,11c-1.3,0.1-2.5,0.5-3.7,1c-0.2,0.1-0.5,0-0.7-0.2c-0.1-0.2,0-0.5,0.2-0.7 c1.3-0.6,2.7-1,4.2-1.1c1.6-0.2,3.2,0.2,4.6,0.9C11.6,11.1,11.7,11.3,11.7,11.5z M12.7,9.3c-0.1,0.2-0.4,0.4-0.6,0.4 c-0.1,0-0.2,0-0.3-0.1c-1.6-0.9-3.4-1.3-5.2-1.2c-1.6,0.1-3.2,0.6-4.6,1.4c-0.3,0.1-0.6,0-0.8-0.2c-0.1-0.3,0-0.6,0.2-0.8 c1.6-0.9,3.3-1.4,5.1-1.5c2-0.1,4,0.3,5.8,1.3C12.7,8.7,12.8,9.1,12.7,9.3z M13.7,6.9c-0.2,0.3-0.5,0.4-0.8,0.4 c-0.1,0-0.2,0-0.3-0.1C10.6,6,8.4,5.6,6.2,5.7C4.3,5.9,2.4,6.4,0.7,7.3c-0.3,0.2-0.7,0-0.9-0.3C-0.3,6.7-0.2,6.3,0.2,6.1 c2-1,4.1-1.6,6.2-1.8c2.5-0.2,4.9,0.3,7.1,1.5C13.8,6,13.9,6.5,13.7,6.9z"/>
+          </svg> -->
+          </span>
+          <span class="username">gatechai</span>
+          </a>
+          </li>
+      </ul>
+    </div>
+
+    <div class="footer-col-3 column">
+      <p class="text">I like to write, design, code, and share some of the cool projects I'm working on. From AI to CrossFit, I'm all about pushing limits. This blog captures some of that. I try not to be boring, hope you had fun reading!</p>
+    </div>
+
+  </div>
+
+</footer>
+
+    </body>
+</html>

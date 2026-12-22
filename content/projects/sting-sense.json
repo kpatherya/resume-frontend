@@ -32,10 +32,10 @@
     "95% lower latency and 98% fewer tokens and lower cost than sending raw data to Llama 3.1 8B, across five fleet queries run three times each. Prompts stay under 500 tokens, against over 30,000 for the baseline.",
     "Edge aggregation shrinks each transmission by 73.5%, and the five driving clusters reach a silhouette score of 0.616."
   ],
-  "limitations": "This work appeared as arXiv v1 under the title Flash-Fusion; later versions under that name describe a different system. The evaluation covers one route over about two hours, queries map to a fixed set of analytical tasks, and GPS errors can place events off the road.",
+  "limitations": "The evaluation covers one bus route over about two hours, and queries map to a fixed set of analytical tasks. GPS errors can place events off the road, and Very Aggressive events make up only 1.31% of the data.",
   "image": {
-    "src": "/assets/flash/flash-architecture.png",
-    "alt": "Sting-Sense query flow: a user's question is scored against task categories, a planner fetches clustered edge data and formats a summary, and the LLM answers from that summary."
+    "src": "/images/mci/stinger-run-img.png",
+    "alt": "A campus bus driving toward the camera"
   },
   "actions": [
     {
@@ -49,9 +49,9 @@
       "type": "demo"
     },
     {
-      "label": "arXiv v1",
-      "url": "https://arxiv.org/abs/2511.11885v1",
-      "type": "paper"
+      "label": "blog",
+      "url": "/2026/12/21/sting-sense-llm-bus-telemetry/index.html",
+      "type": "article"
     }
   ]
 }
