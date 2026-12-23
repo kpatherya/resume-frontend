@@ -458,14 +458,14 @@ $$</p>
 <td>We have not computed AIQ (see below)</td>
 </tr>
 <tr>
-<td><a href="https://arxiv.org/abs/2601.07206">LLMRouterBench</a> (ACL Findings 2026)</td>
-<td>Finds many routers fail to beat the best single model</td>
+<td><a href="https://arxiv.org/abs/2601.07206">LLMRouterBench</a> (2026)</td>
+<td>Finds that several recent routers, including commercial ones, fail to reliably beat a simple baseline</td>
 <td>Why we always report Intelligence and Economy</td>
 </tr>
 <tr>
 <td><a href="https://arxiv.org/abs/2512.23562">VL-RouterBench</a> (CVPR 2026)</td>
-<td>17 VLMs; single-image routing</td>
-<td>Two-image queries and abstention</td>
+<td>A benchmark for routing among 17 VLMs (15 open-source, 2 API)</td>
+<td>Adds image-pair evidence and the option to decline</td>
 </tr>
 <tr>
 <td><a href="https://arxiv.org/abs/2610.13278">MHR-Router</a> (2026)</td>
@@ -474,8 +474,8 @@ $$</p>
 </tr>
 <tr>
 <td><a href="https://arxiv.org/abs/2605.17106">HyDRA</a> (2026)</td>
-<td>Capability heads; models added by configuration, no retraining</td>
-<td>Also adds models by configuration; HyDRA routes text and code tasks</td>
+<td>Scoring heads for reasoning, code generation, debugging and tool use; models added by configuration, no retraining</td>
+<td>Also adds models by configuration; HyDRA targets code, reasoning and tool-use tasks</td>
 </tr>
 </tbody>
 </table></div>
@@ -484,7 +484,7 @@ $$</p>
 <h3>Limitations</h3>
 <ul>
 <li><strong>Small, narrow evaluation.</strong> One campus, one run at temperature 0. Of 192 queries, 109 came from development buildings; on the 83 held-out queries, Balanced scored 63.9% (53) vs. Intelligence&rsquo;s 68.7% (57). The single-image split was assigned after its run, and 34 cases reuse earlier images.</li>
-<li><strong>Labels and grading.</strong> AI-drafted single-image references await human review. GPT-5.1 graded the validation answers and may favour its own outputs.</li>
+<li><strong>Labels and grading.</strong> AI-drafted single-image references await human review. GPT-5.1 graded the validation answers and may favor its own outputs.</li>
 <li><strong>Incomplete costs.</strong> Headline costs exclude Jev, retries and evaluation. GPT-5.1 costs use token estimates; other calls use OpenRouter reports. Prices change.</li>
 <li><strong>Fourteen-model pool.</strong> One model&rsquo;s score relied on a six-case fallback, so its estimate is uncertain.</li>
 <li><strong>Routing and latency.</strong> Easy queries sometimes get stronger models than needed. Router overhead is not diagnosed, so we make no latency claim. Time comparison remains weak for every strategy (best: Intelligence, 27/42).</li>

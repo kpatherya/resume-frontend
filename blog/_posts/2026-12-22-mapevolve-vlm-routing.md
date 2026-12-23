@@ -201,10 +201,10 @@ Text-only routers choose among LLMs from the prompt. MapEvolve also needs image-
 | [Hybrid LLM](https://arxiv.org/abs/2404.14618) (2024) | A trained classifier sends each query to a small or a large model | Chooses among 14 models and can decline |
 | [RouteLLM](https://arxiv.org/abs/2406.18665) (2024) | Strong-or-weak routing learned from human preference data | No learned router; a score table and thresholds only |
 | [RouterBench](https://arxiv.org/abs/2403.12031) (2024) | A benchmark of 405K outcomes across LLMs, with the AIQ metric | We have not computed AIQ (see below) |
-| [LLMRouterBench](https://arxiv.org/abs/2601.07206) (ACL Findings 2026) | Finds many routers fail to beat the best single model | Why we always report Intelligence and Economy |
-| [VL-RouterBench](https://arxiv.org/abs/2512.23562) (CVPR 2026) | 17 VLMs; single-image routing | Two-image queries and abstention |
+| [LLMRouterBench](https://arxiv.org/abs/2601.07206) (2026) | Finds that several recent routers, including commercial ones, fail to reliably beat a simple baseline | Why we always report Intelligence and Economy |
+| [VL-RouterBench](https://arxiv.org/abs/2512.23562) (CVPR 2026) | A benchmark for routing among 17 VLMs (15 open-source, 2 API) | Adds image-pair evidence and the option to decline |
 | [MHR-Router](https://arxiv.org/abs/2610.13278) (2026) | VLM routing from retrieved success and failure memories | Deterministic and inspectable; no learned scorer |
-| [HyDRA](https://arxiv.org/abs/2605.17106) (2026) | Capability heads; models added by configuration, no retraining | Also adds models by configuration; HyDRA routes text and code tasks |
+| [HyDRA](https://arxiv.org/abs/2605.17106) (2026) | Scoring heads for reasoning, code generation, debugging and tool use; models added by configuration, no retraining | Also adds models by configuration; HyDRA targets code, reasoning and tool-use tasks |
 
 MapEvolve is not the only router whose pool can change without retraining. HyDRA and MHR-Router share that property. What it adds is acting before routing (decline, verify or retrieve before a paid call), image-pair evidence from SIFT, RANSAC and EXIF, and decisions that can be read step by step.
 
@@ -213,7 +213,7 @@ RouterBench's AIQ is the area under a router's cost-quality curve. Plot each str
 ### Limitations
 
 - **Small, narrow evaluation.** One campus, one run at temperature 0. Of 192 queries, 109 came from development buildings; on the 83 held-out queries, Balanced scored 63.9% (53) vs. Intelligence's 68.7% (57). The single-image split was assigned after its run, and 34 cases reuse earlier images.
-- **Labels and grading.** AI-drafted single-image references await human review. GPT-5.1 graded the validation answers and may favour its own outputs.
+- **Labels and grading.** AI-drafted single-image references await human review. GPT-5.1 graded the validation answers and may favor its own outputs.
 - **Incomplete costs.** Headline costs exclude Jev, retries and evaluation. GPT-5.1 costs use token estimates; other calls use OpenRouter reports. Prices change.
 - **Fourteen-model pool.** One model's score relied on a six-case fallback, so its estimate is uncertain.
 - **Routing and latency.** Easy queries sometimes get stronger models than needed. Router overhead is not diagnosed, so we make no latency claim. Time comparison remains weak for every strategy (best: Intelligence, 27/42).
