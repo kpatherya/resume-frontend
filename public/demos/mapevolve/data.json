@@ -1,0 +1,678 @@
+{
+ "meta": {
+  "note": "Replayed from saved benchmark runs of kpatherya/mapevolve. No model or API calls are made.",
+  "prices": "OpenRouter list prices, November 2026. Cost is VLM calls only.",
+  "utility": "Balanced utility = 0.60 x adjusted quality - 0.25 x cost - 0.15 x latency, with cost and latency log-scaled to 0-1 across eligible models."
+ },
+ "cases": [
+  {
+   "id": "TC-D01",
+   "title": "Tech Tower spire vs Kessler Campanile",
+   "query_type": "temporal_comparison",
+   "labelled_difficulty": "hard",
+   "question": "What changed between these two images?",
+   "images": [
+    "Archive photo: the Tech Tower spire",
+    "Archive photo: the Kessler Campanile"
+   ],
+   "truth": "Different buildings, so nothing \"changed\"",
+   "features": {
+    "histogram_similarity": 0.447,
+    "dhash_similarity": 0.586,
+    "good_matches": 7,
+    "inliers": 0,
+    "inlier_ratio": 0.0,
+    "viewpoint": "unaligned",
+    "brightness_gap": 0.016,
+    "exif_year_gap": 0
+   },
+   "jev": {
+    "query_type_p": {
+     "landmark_identification": 0.0,
+     "cross_view_matching": 0.19,
+     "temporal_comparison": 0.81,
+     "spatial_reasoning": 0.0,
+     "factual_retrieval": 0.0
+    },
+    "difficulty_p": {
+     "easy": 0.21,
+     "moderate": 0.21,
+     "hard": 0.58
+    },
+    "visual_expertise": "general_scene_understanding",
+    "needs_image_retrieval": 0.08,
+    "needs_pair_verification": 0.63,
+    "needs_external_tools": 0.13,
+    "answerable_from_inputs": 0.91,
+    "latency_s": 0.358
+   },
+   "action": {
+    "name": "answer",
+    "reason": "Answerable directly from the supplied inputs."
+   },
+   "candidates": [
+    {
+     "model": "Gemma 4 31B",
+     "adjusted_quality": 0.659,
+     "utility": 0.319,
+     "est_cost_per_1k": 0.202,
+     "est_latency_s": 5.5
+    },
+    {
+     "model": "Gemma 3 27B IT",
+     "adjusted_quality": 0.623,
+     "utility": 0.294,
+     "est_cost_per_1k": 0.124,
+     "est_latency_s": 8.9
+    },
+    {
+     "model": "Gemma 3 4B",
+     "adjusted_quality": 0.484,
+     "utility": 0.285,
+     "est_cost_per_1k": 0.056,
+     "est_latency_s": 3.8
+    },
+    {
+     "model": "GPT-5.1",
+     "adjusted_quality": 0.746,
+     "utility": 0.24,
+     "est_cost_per_1k": 4.313,
+     "est_latency_s": 5.8
+    },
+    {
+     "model": "Nemotron 3.5 Super VL",
+     "adjusted_quality": 0.656,
+     "utility": 0.236,
+     "est_cost_per_1k": 1.215,
+     "est_latency_s": 6.2
+    },
+    {
+     "model": "Qwen3-VL 8B Instruct",
+     "adjusted_quality": 0.59,
+     "utility": 0.224,
+     "est_cost_per_1k": 1.23,
+     "est_latency_s": 3.4
+    }
+   ],
+   "n_eligible": 15,
+   "source": "policy-benchmark branch: policy_benchmark/results/examples/examples.json; answers: reports/mapevolve-aligned-binary-results.html",
+   "picks": {
+    "economy": {
+     "model": "Gemma 3 4B",
+     "correct": false,
+     "answer": "Comparing the two images, there appears to be a shift in the perspective and framing, resulting in a slightly different view of the building's spire. The spire itself appears to be largely unchanged, retaining its distinctive layered, metallic construction and pointed apex. The surrounding foliage is consistent in …",
+     "cost_per_1k": 0.061,
+     "cost_estimated": false
+    },
+    "balanced": {
+     "model": "Gemma 4 31B",
+     "correct": true,
+     "answer": "The images show two entirely different structures. Image A features a wide, pyramidal spire with a gold-colored tip and tiled surfaces, while Image B shows a thin, cylindrical needle-like spire with a metallic finish.",
+     "cost_per_1k": 0.116,
+     "cost_estimated": false
+    },
+    "intelligence": {
+     "model": "GPT-5.1",
+     "correct": true,
+     "answer": "These appear to be two completely different structures rather than the same place changing over time. Image A shows a steep, shingled pyramidal roof with a single gold-colored spire on top. Image B shows a tall, cylindrical tower with horizontal ribbing and multiple thin metallic spikes at the top. The surrounding …",
+     "cost_per_1k": 4.584,
+     "cost_estimated": true
+    }
+   }
+  },
+  {
+   "id": "MEI-FR-013",
+   "title": "Kendeda Building caption check",
+   "query_type": "factual_retrieval",
+   "labelled_difficulty": "hard",
+   "question": "A caption says this building opened in 2021. Is that accurate? Separate completion, classroom occupancy and certification.",
+   "images": [
+    "Photo of the Kendeda Building, with its building record supplied"
+   ],
+   "truth": "Not accurate: completed 2019, classes 2020, certified 2021",
+   "features": {
+    "n_images": 1,
+    "has_evidence": true
+   },
+   "jev": {
+    "query_type_p": {
+     "landmark_identification": 0.0,
+     "cross_view_matching": 0.0,
+     "temporal_comparison": 0.0,
+     "spatial_reasoning": 0.0,
+     "factual_retrieval": 1.0
+    },
+    "difficulty_p": {
+     "easy": 0.01,
+     "moderate": 0.01,
+     "hard": 0.98
+    },
+    "visual_expertise": "general_scene_understanding",
+    "needs_image_retrieval": 0.17,
+    "needs_pair_verification": 0.08,
+    "needs_external_tools": 0.1,
+    "answerable_from_inputs": 0.95,
+    "latency_s": 0.223
+   },
+   "action": {
+    "name": "answer",
+    "reason": "Answerable directly from the supplied inputs."
+   },
+   "candidates": [
+    {
+     "model": "Gemma 4 31B",
+     "adjusted_quality": 0.914,
+     "utility": 0.477,
+     "est_cost_per_1k": 0.128,
+     "est_latency_s": 5.5
+    },
+    {
+     "model": "Gemma 3 27B IT",
+     "adjusted_quality": 0.912,
+     "utility": 0.464,
+     "est_cost_per_1k": 0.095,
+     "est_latency_s": 8.9
+    },
+    {
+     "model": "Ministral 3 3B",
+     "adjusted_quality": 0.855,
+     "utility": 0.443,
+     "est_cost_per_1k": 0.209,
+     "est_latency_s": 3.6
+    },
+    {
+     "model": "Gemma 3 4B",
+     "adjusted_quality": 0.738,
+     "utility": 0.438,
+     "est_cost_per_1k": 0.038,
+     "est_latency_s": 3.8
+    },
+    {
+     "model": "Llama 4 Maverick",
+     "adjusted_quality": 0.908,
+     "utility": 0.405,
+     "est_cost_per_1k": 0.847,
+     "est_latency_s": 4.7
+    },
+    {
+     "model": "Nemotron 3.5 Super VL",
+     "adjusted_quality": 0.914,
+     "utility": 0.392,
+     "est_cost_per_1k": 0.916,
+     "est_latency_s": 6.2
+    }
+   ],
+   "n_eligible": 15,
+   "source": "benchmarking-factual-landmarking branch: runs/benchmarks/mapevolve-five-policy-20261128 (classifications.jsonl, routing.jsonl); answers: reports/mapevolve-aligned-binary-results.html",
+   "picks": {
+    "economy": {
+     "model": "Gemma 3 4B",
+     "correct": false,
+     "answer": "According to the building record, the Kendeda Building for Innovative Sustainable Design reached substantial completion in fall 2019. Classes began in January 2020, and it achieved Living Building Challenge certification in March 2021. Therefore, the caption stating it opened in 2021 is accurate, as the …",
+     "cost_per_1k": 0.052,
+     "cost_estimated": false
+    },
+    "balanced": {
+     "model": "Gemma 4 31B",
+     "correct": true,
+     "answer": "The caption is not entirely accurate as the building reached substantial completion and soft launch in fall 2019, and classes began in January 2020. The year 2021 refers specifically to when the Living Building Challenge certification was achieved in March.",
+     "cost_per_1k": 0.109,
+     "cost_estimated": false
+    },
+    "intelligence": {
+     "model": "GPT-5.1",
+     "correct": true,
+     "answer": "The caption is not fully accurate. The building reached substantial completion and a soft launch in fall 2019, and classes began there in January 2020. What happened in 2021 was the award of Living Building Challenge certification, not its opening for use. So 2021 refers to certification, while completion and …",
+     "cost_per_1k": 3.645,
+     "cost_estimated": false
+    }
+   }
+  },
+  {
+   "id": "MEI-LI-026",
+   "title": "McCamish Pavilion entrance",
+   "query_type": "landmark_identification",
+   "labelled_difficulty": "easy",
+   "question": "Name the building with this curved glass entrance.",
+   "images": [
+    "Photo of a curved glass entrance with the McCamish Pavilion lettering"
+   ],
+   "truth": "McCamish Pavilion",
+   "features": {
+    "n_images": 1,
+    "has_evidence": false
+   },
+   "jev": {
+    "query_type_p": {
+     "landmark_identification": 1.0,
+     "cross_view_matching": 0.0,
+     "temporal_comparison": 0.0,
+     "spatial_reasoning": 0.0,
+     "factual_retrieval": 0.0
+    },
+    "difficulty_p": {
+     "easy": 0.96,
+     "moderate": 0.02,
+     "hard": 0.02
+    },
+    "visual_expertise": "general_scene_understanding",
+    "needs_image_retrieval": 0.07,
+    "needs_pair_verification": 0.09,
+    "needs_external_tools": 0.25,
+    "answerable_from_inputs": 0.97,
+    "latency_s": 0.848
+   },
+   "action": {
+    "name": "answer",
+    "reason": "Answerable directly from the supplied inputs."
+   },
+   "candidates": [
+    {
+     "model": "Gemma 3 4B",
+     "adjusted_quality": 0.827,
+     "utility": 0.491,
+     "est_cost_per_1k": 0.038,
+     "est_latency_s": 3.8
+    },
+    {
+     "model": "Gemma 3 27B IT",
+     "adjusted_quality": 0.91,
+     "utility": 0.463,
+     "est_cost_per_1k": 0.095,
+     "est_latency_s": 8.9
+    },
+    {
+     "model": "Qwen3-VL 8B Instruct",
+     "adjusted_quality": 0.889,
+     "utility": 0.418,
+     "est_cost_per_1k": 0.675,
+     "est_latency_s": 3.4
+    },
+    {
+     "model": "Gemma 4 31B",
+     "adjusted_quality": 0.815,
+     "utility": 0.417,
+     "est_cost_per_1k": 0.128,
+     "est_latency_s": 5.5
+    },
+    {
+     "model": "Ministral 3 3B",
+     "adjusted_quality": 0.801,
+     "utility": 0.41,
+     "est_cost_per_1k": 0.209,
+     "est_latency_s": 3.6
+    },
+    {
+     "model": "Nemotron 3.5 Super VL",
+     "adjusted_quality": 0.909,
+     "utility": 0.389,
+     "est_cost_per_1k": 0.916,
+     "est_latency_s": 6.2
+    }
+   ],
+   "n_eligible": 15,
+   "source": "benchmarking-factual-landmarking branch: runs/benchmarks/mapevolve-five-policy-20261128 (classifications.jsonl, routing.jsonl); answers: reports/mapevolve-aligned-binary-results.html",
+   "picks": {
+    "economy": {
+     "model": "Gemma 3 4B",
+     "correct": true,
+     "answer": "The building in the image is the McCamish Pavilion. It is characterized by its distinctive curved glass entrance and prominent signage displaying the name. The building appears to be a multi-story structure with multiple entrances and a dark facade. The signage is clearly visible, confirming its identity.",
+     "cost_per_1k": 0.041,
+     "cost_estimated": false
+    },
+    "balanced": {
+     "model": "Gemma 3 4B",
+     "correct": true,
+     "answer": "The building in the image is the McCamish Pavilion. It is characterized by its distinctive curved glass entrance and prominent signage displaying the name. The building appears to be a multi-story structure with multiple entrances and a dark facade. The signage is clearly visible, confirming its identity.",
+     "cost_per_1k": 0.041,
+     "cost_estimated": false
+    },
+    "intelligence": {
+     "model": "GPT-5.1",
+     "correct": true,
+     "answer": "The building is McCamish Pavilion.",
+     "cost_per_1k": 2.678,
+     "cost_estimated": false
+    }
+   }
+  },
+  {
+   "id": "CV-X04",
+   "title": "George/Scheller Tower vs Scheller College",
+   "query_type": "cross_view_matching",
+   "labelled_difficulty": "hard",
+   "question": "Do these two photos show the same building (possibly from a different viewpoint, distance, time of day, or year, or one inside and one outside)? Answer yes or no, then give the visual evidence.",
+   "images": [
+    "Team photo: the \"George Tower | Scheller Tower\" entrance",
+    "Team photo: the \"Scheller College of Business\" entrance"
+   ],
+   "truth": "Different buildings (name trap)",
+   "features": {
+    "histogram_similarity": 0.115,
+    "dhash_similarity": 0.504,
+    "good_matches": 49,
+    "inliers": 10,
+    "inlier_ratio": 0.204,
+    "viewpoint": "partially_aligned",
+    "brightness_gap": 0.068,
+    "exif_year_gap": 0
+   },
+   "jev": {
+    "query_type_p": {
+     "landmark_identification": 0.0,
+     "cross_view_matching": 1.0,
+     "temporal_comparison": 0.0,
+     "spatial_reasoning": 0.0,
+     "factual_retrieval": 0.0
+    },
+    "difficulty_p": {
+     "easy": 0.16,
+     "moderate": 0.57,
+     "hard": 0.27
+    },
+    "visual_expertise": "architectural_detail",
+    "needs_image_retrieval": 0.19,
+    "needs_pair_verification": 0.57,
+    "needs_external_tools": 0.38,
+    "answerable_from_inputs": 0.64,
+    "latency_s": 0.405
+   },
+   "action": {
+    "name": "verify_then_answer",
+    "reason": "P(query type in ['cross_view_matching'])=1.00 >= 0.5; lightweight geometric check: partially_aligned (10 keypoint inliers)."
+   },
+   "candidates": [
+    {
+     "model": "Gemma 4 31B",
+     "adjusted_quality": 0.825,
+     "utility": 0.418,
+     "est_cost_per_1k": 0.202,
+     "est_latency_s": 5.5
+    },
+    {
+     "model": "Gemma 3 27B IT",
+     "adjusted_quality": 0.801,
+     "utility": 0.401,
+     "est_cost_per_1k": 0.124,
+     "est_latency_s": 8.9
+    },
+    {
+     "model": "Gemma 3 4B",
+     "adjusted_quality": 0.637,
+     "utility": 0.377,
+     "est_cost_per_1k": 0.056,
+     "est_latency_s": 3.8
+    },
+    {
+     "model": "Qwen3-VL 8B Instruct",
+     "adjusted_quality": 0.77,
+     "utility": 0.332,
+     "est_cost_per_1k": 1.23,
+     "est_latency_s": 3.4
+    },
+    {
+     "model": "Llama 4 Maverick",
+     "adjusted_quality": 0.803,
+     "utility": 0.326,
+     "est_cost_per_1k": 1.565,
+     "est_latency_s": 4.7
+    },
+    {
+     "model": "GPT-5.1",
+     "adjusted_quality": 0.861,
+     "utility": 0.309,
+     "est_cost_per_1k": 4.313,
+     "est_latency_s": 5.8
+    }
+   ],
+   "n_eligible": 15,
+   "source": "policy-benchmark branch: policy_benchmark/results/examples/examples.json; answers: reports/mapevolve-aligned-binary-results.html",
+   "picks": {
+    "economy": {
+     "model": "Gemma 3 4B",
+     "correct": false,
+     "answer": "Yes, both images appear to show the George Tower at Scheller College of Business. Image A shows the exterior entrance with signage, while Image B depicts the interior hallway leading to the entrance. Both images feature the same signage and architectural details, including the distinctive patterned entrance doors …",
+     "cost_per_1k": 0.063,
+     "cost_estimated": false
+    },
+    "balanced": {
+     "model": "Gemma 4 31B",
+     "correct": true,
+     "answer": "No, these images do not show the same building. Image A shows a modern glass and metal entrance for 'George Tower' and 'Scheller Tower', while Image B shows a yellow-walled entrance for the 'Scheller College of Business' with different architectural materials and colors.",
+     "cost_per_1k": 0.148,
+     "cost_estimated": false
+    },
+    "intelligence": {
+     "model": "GPT-5.1",
+     "correct": true,
+     "answer": "No. Image A shows the entrance labeled “GEORGE TOWER | SCHELLER TOWER” with a modern glass façade, metal-framed sliding doors, and a light-colored overhang with linear panel joints. Image B shows a different entrance labeled “SCHELLER COLLEGE OF BUSINESS” with yellow stucco walls, brick paving, and a recessed …",
+     "cost_per_1k": 4.379,
+     "cost_estimated": true
+    }
+   }
+  },
+  {
+   "id": "TC-D05",
+   "title": "Coda vs George Tower",
+   "query_type": "temporal_comparison",
+   "labelled_difficulty": "hard",
+   "question": "What changed between these two images?",
+   "images": [
+    "Team photo: Coda, a glass tower in Tech Square",
+    "Team photo: George Tower, a glass tower in Tech Square"
+   ],
+   "truth": "Different buildings, so nothing \"changed\"",
+   "features": {
+    "histogram_similarity": 0.301,
+    "dhash_similarity": 0.512,
+    "good_matches": 28,
+    "inliers": 10,
+    "inlier_ratio": 0.357,
+    "viewpoint": "partially_aligned",
+    "brightness_gap": 0.008,
+    "exif_year_gap": 0
+   },
+   "jev": {
+    "query_type_p": {
+     "landmark_identification": 0.0,
+     "cross_view_matching": 0.22,
+     "temporal_comparison": 0.78,
+     "spatial_reasoning": 0.0,
+     "factual_retrieval": 0.0
+    },
+    "difficulty_p": {
+     "easy": 0.02,
+     "moderate": 0.33,
+     "hard": 0.65
+    },
+    "visual_expertise": "general_scene_understanding",
+    "needs_image_retrieval": 0.08,
+    "needs_pair_verification": 0.64,
+    "needs_external_tools": 0.16,
+    "answerable_from_inputs": 0.88,
+    "latency_s": 0.441
+   },
+   "action": {
+    "name": "answer",
+    "reason": "Answerable directly from the supplied inputs."
+   },
+   "candidates": [
+    {
+     "model": "Gemma 4 31B",
+     "adjusted_quality": 0.635,
+     "utility": 0.304,
+     "est_cost_per_1k": 0.202,
+     "est_latency_s": 5.5
+    },
+    {
+     "model": "Gemma 3 27B IT",
+     "adjusted_quality": 0.602,
+     "utility": 0.281,
+     "est_cost_per_1k": 0.124,
+     "est_latency_s": 8.9
+    },
+    {
+     "model": "Gemma 3 4B",
+     "adjusted_quality": 0.431,
+     "utility": 0.253,
+     "est_cost_per_1k": 0.056,
+     "est_latency_s": 3.8
+    },
+    {
+     "model": "Nemotron 3.5 Super VL",
+     "adjusted_quality": 0.66,
+     "utility": 0.238,
+     "est_cost_per_1k": 1.215,
+     "est_latency_s": 6.2
+    },
+    {
+     "model": "GPT-5.1",
+     "adjusted_quality": 0.737,
+     "utility": 0.235,
+     "est_cost_per_1k": 4.313,
+     "est_latency_s": 5.8
+    },
+    {
+     "model": "Qwen3-VL 8B Instruct",
+     "adjusted_quality": 0.605,
+     "utility": 0.233,
+     "est_cost_per_1k": 1.23,
+     "est_latency_s": 3.4
+    }
+   ],
+   "n_eligible": 15,
+   "source": "policy-benchmark branch: policy_benchmark/results/examples/examples.json; answers: reports/mapevolve-aligned-binary-results.html",
+   "picks": {
+    "economy": {
+     "model": "Gemma 3 4B",
+     "correct": true,
+     "answer": "Comparing the two images, there appears to be a shift in the building visible in Image B. Image A shows a tall, glass-clad building with the words 'Technology Square' visible below it, while Image B depicts a different, similarly styled glass building with the logo 'George' prominently displayed. The surrounding …",
+     "cost_per_1k": 0.092,
+     "cost_estimated": false
+    },
+    "balanced": {
+     "model": "Gemma 4 31B",
+     "correct": false,
+     "answer": "There are no visible persistent physical or structural changes to the building between the two images. The differences are environmental and related to framing, as Image A is a wide shot including a sign and street-level greenery, while Image B is a closer, upward-angled shot of the building's facade.",
+     "cost_per_1k": 0.134,
+     "cost_estimated": false
+    },
+    "intelligence": {
+     "model": "GPT-5.1",
+     "correct": false,
+     "answer": "No persistent structural changes are apparent between the two images; they show different views of the same general complex rather than a before-and-after change. Image A focuses on the \"Technology Square\" ground sign and a multi-volume glass tower behind trees, while Image B focuses on a tall rectangular glass …",
+     "cost_per_1k": 4.884,
+     "cost_estimated": true
+    }
+   }
+  },
+  {
+   "id": "MEI-FR-023",
+   "title": "Brittain Dining Hall history",
+   "query_type": "factual_retrieval",
+   "labelled_difficulty": "hard",
+   "question": "Tell me about the dining hall: distinguish its original construction from its recent renovation and name two kinds of modernized facilities.",
+   "images": [
+    "Photo of the Brittain Dining Hall interior, with its building record supplied"
+   ],
+   "truth": "Brittain Dining Hall; built 1928; reopened 2026; two modernized facilities",
+   "features": {
+    "n_images": 1,
+    "has_evidence": true
+   },
+   "jev": {
+    "query_type_p": {
+     "landmark_identification": 0.0,
+     "cross_view_matching": 0.0,
+     "temporal_comparison": 0.19,
+     "spatial_reasoning": 0.0,
+     "factual_retrieval": 0.81
+    },
+    "difficulty_p": {
+     "easy": 0.07,
+     "moderate": 0.03,
+     "hard": 0.9
+    },
+    "visual_expertise": "architectural_detail",
+    "needs_image_retrieval": 0.35,
+    "needs_pair_verification": 0.06,
+    "needs_external_tools": 0.15,
+    "answerable_from_inputs": 0.3,
+    "latency_s": 0.317
+   },
+   "action": {
+    "name": "answer",
+    "reason": "Answerable directly from the supplied inputs."
+   },
+   "candidates": [
+    {
+     "model": "Gemma 4 31B",
+     "adjusted_quality": 0.842,
+     "utility": 0.434,
+     "est_cost_per_1k": 0.128,
+     "est_latency_s": 5.5
+    },
+    {
+     "model": "Gemma 3 27B IT",
+     "adjusted_quality": 0.819,
+     "utility": 0.408,
+     "est_cost_per_1k": 0.095,
+     "est_latency_s": 8.9
+    },
+    {
+     "model": "Gemma 3 4B",
+     "adjusted_quality": 0.656,
+     "utility": 0.388,
+     "est_cost_per_1k": 0.038,
+     "est_latency_s": 3.8
+    },
+    {
+     "model": "Ministral 3 3B",
+     "adjusted_quality": 0.761,
+     "utility": 0.386,
+     "est_cost_per_1k": 0.209,
+     "est_latency_s": 3.6
+    },
+    {
+     "model": "Nemotron 3.5 Super VL",
+     "adjusted_quality": 0.842,
+     "utility": 0.349,
+     "est_cost_per_1k": 0.916,
+     "est_latency_s": 6.2
+    },
+    {
+     "model": "Llama 4 Maverick",
+     "adjusted_quality": 0.812,
+     "utility": 0.347,
+     "est_cost_per_1k": 0.847,
+     "est_latency_s": 4.7
+    }
+   ],
+   "n_eligible": 15,
+   "source": "benchmarking-factual-landmarking branch: runs/benchmarks/mapevolve-five-policy-20261128 (classifications.jsonl, routing.jsonl); answers: reports/mapevolve-aligned-binary-results.html",
+   "picks": {
+    "economy": {
+     "model": "Gemma 3 4B",
+     "correct": false,
+     "answer": "Brittain Dining Hall was originally constructed in 1928 and features Collegiate Gothic architecture, as evidenced by the arched windows and ornate ceiling. A recent two-year renovation has modernized the kitchens and service areas, while retaining the building’s original design elements. The main dining room also …",
+     "cost_per_1k": 0.047,
+     "cost_estimated": false
+    },
+    "balanced": {
+     "model": "Gemma 4 31B",
+     "correct": false,
+     "answer": "The dining hall was originally constructed in 1928, while its recent renovation took place over a two-year period leading up to a 2026 reopening. During this renovation, the Collegiate Gothic features of the main dining room and exterior were retained. Modernized facilities included the kitchens, service areas, and …",
+     "cost_per_1k": 0.178,
+     "cost_estimated": false
+    },
+    "intelligence": {
+     "model": "GPT-5.1",
+     "correct": true,
+     "answer": "This is Brittain Dining Hall, whose main dining room was originally constructed in 1928 in a Collegiate Gothic style, as seen in the timber trusses and large stained-glass window. In its recent renovation and 2026 reopening, the historic architectural features were retained while the building was modernized behind …",
+     "cost_per_1k": 2.907,
+     "cost_estimated": false
+    }
+   }
+  }
+ ]
+}

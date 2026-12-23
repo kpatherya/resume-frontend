@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" font-family="Lato, Helvetica, Arial, sans-serif">
+<title>Accuracy by labelled difficulty for Economy, Balanced and Intelligence</title>
+<rect width="640" height="380" fill="#ffffff"/>
+<rect x="60" y="18" width="14" height="14" rx="3" fill="#00b894"/>
+<text x="80" y="30" font-size="15" fill="#191919">Economy</text>
+<rect x="165.5" y="18" width="14" height="14" rx="3" fill="#f47230"/>
+<text x="185.5" y="30" font-size="15" fill="#191919">Balanced</text>
+<rect x="279.5" y="18" width="14" height="14" rx="3" fill="#257de0"/>
+<text x="299.5" y="30" font-size="15" fill="#191919">Intelligence</text>
+<line x1="60" x2="620" y1="324.0" y2="324.0" stroke="#e4e4e4"/>
+<text x="52" y="329.0" font-size="14" fill="#666666" text-anchor="end">0%</text>
+<line x1="60" x2="620" y1="257.0" y2="257.0" stroke="#e4e4e4"/>
+<text x="52" y="262.0" font-size="14" fill="#666666" text-anchor="end">25%</text>
+<line x1="60" x2="620" y1="190.0" y2="190.0" stroke="#e4e4e4"/>
+<text x="52" y="195.0" font-size="14" fill="#666666" text-anchor="end">50%</text>
+<line x1="60" x2="620" y1="123.0" y2="123.0" stroke="#e4e4e4"/>
+<text x="52" y="128.0" font-size="14" fill="#666666" text-anchor="end">75%</text>
+<line x1="60" x2="620" y1="56.0" y2="56.0" stroke="#e4e4e4"/>
+<text x="52" y="61.0" font-size="14" fill="#666666" text-anchor="end">100%</text>
+<path d="M82.3,324.0 V109.2 Q82.3,105.2 86.3,105.2 H124.3 Q128.3,105.2 128.3,109.2 V324.0 Z" fill="#00b894"/>
+<text x="105.3" y="99.2" font-size="13" fill="#191919" text-anchor="middle">40/49</text>
+<path d="M130.3,324.0 V114.7 Q130.3,110.7 134.3,110.7 H172.3 Q176.3,110.7 176.3,114.7 V324.0 Z" fill="#f47230"/>
+<text x="153.3" y="104.7" font-size="13" fill="#191919" text-anchor="middle">39/49</text>
+<path d="M178.3,324.0 V109.2 Q178.3,105.2 182.3,105.2 H220.3 Q224.3,105.2 224.3,109.2 V324.0 Z" fill="#257de0"/>
+<text x="201.3" y="99.2" font-size="13" fill="#191919" text-anchor="middle">40/49</text>
+<text x="153.3" y="348" font-size="15" fill="#191919" text-anchor="middle">Easy (n = 49)</text>
+<path d="M269.0,324.0 V194.0 Q269.0,190.0 273.0,190.0 H311.0 Q315.0,190.0 315.0,194.0 V324.0 Z" fill="#00b894"/>
+<text x="292.0" y="184.0" font-size="13" fill="#191919" text-anchor="middle">30/60</text>
+<path d="M317.0,324.0 V153.8 Q317.0,149.8 321.0,149.8 H359.0 Q363.0,149.8 363.0,153.8 V324.0 Z" fill="#f47230"/>
+<text x="340.0" y="143.8" font-size="13" fill="#191919" text-anchor="middle">39/60</text>
+<path d="M365.0,324.0 V127.0 Q365.0,123.0 369.0,123.0 H407.0 Q411.0,123.0 411.0,127.0 V324.0 Z" fill="#257de0"/>
+<text x="388.0" y="117.0" font-size="13" fill="#191919" text-anchor="middle">45/60</text>
+<text x="340.0" y="348" font-size="15" fill="#191919" text-anchor="middle">Moderate (n = 60)</text>
+<path d="M455.7,324.0 V240.8 Q455.7,236.8 459.7,236.8 H497.7 Q501.7,236.8 501.7,240.8 V324.0 Z" fill="#00b894"/>
+<text x="478.7" y="230.8" font-size="13" fill="#191919" text-anchor="middle">27/83</text>
+<path d="M503.7,324.0 V173.0 Q503.7,169.0 507.7,169.0 H545.7 Q549.7,169.0 549.7,173.0 V324.0 Z" fill="#f47230"/>
+<text x="526.7" y="163.0" font-size="13" fill="#191919" text-anchor="middle">48/83</text>
+<path d="M551.7,324.0 V150.4 Q551.7,146.4 555.7,146.4 H593.7 Q597.7,146.4 597.7,150.4 V324.0 Z" fill="#257de0"/>
+<text x="574.7" y="140.4" font-size="13" fill="#191919" text-anchor="middle">55/83</text>
+<text x="526.7" y="348" font-size="15" fill="#191919" text-anchor="middle">Hard (n = 83)</text>
+</svg>

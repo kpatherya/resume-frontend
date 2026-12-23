@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" font-family="Lato, Helvetica, Arial, sans-serif">
+<title>Accuracy against VLM cost for three strategies on 192 Georgia Tech queries</title>
+<rect width="400" height="300" fill="#ffffff"/>
+<line x1="20" x2="380" y1="256.0" y2="256.0" stroke="#e4e4e4"/>
+<line x1="20" x2="380" y1="138.0" y2="138.0" stroke="#e4e4e4"/>
+<line x1="20" x2="380" y1="20.0" y2="20.0" stroke="#e4e4e4"/>
+<text x="200.0" y="286" font-size="17" fill="#666666" text-anchor="middle">VLM cost per 1,000 queries (log scale) →</text>
+<circle cx="50.3" cy="194.1" r="11" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="66.3" y="224.1" font-size="26" font-weight="700" fill="#191919" text-anchor="start">Economy</text>
+<text x="66.3" y="248.1" font-size="20" fill="#666666" text-anchor="start">50.5% · $0.061</text>
+<circle cx="100.1" cy="105.0" r="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="90.1" y="65.0" font-size="26" font-weight="700" fill="#191919" text-anchor="start">Balanced</text>
+<text x="90.1" y="89.0" font-size="20" fill="#666666" text-anchor="start">65.6% · $0.122</text>
+<circle cx="346.8" cy="61.9" r="11" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="354.8" y="125.9" font-size="26" font-weight="700" fill="#191919" text-anchor="end">Intelligence</text>
+<text x="354.8" y="149.9" font-size="20" fill="#666666" text-anchor="end">72.9% · $3.778</text>
+</svg>

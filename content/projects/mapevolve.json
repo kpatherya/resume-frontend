@@ -1,0 +1,58 @@
+{
+  "slug": "mapevolve",
+  "tier": "featured",
+  "status": "Class project",
+  "title": "MapEvolve",
+  "isNew": true,
+  "eyebrow": "Vision-language systems",
+  "headline": "Picking the right vision-language model for each campus question",
+  "summary": "MapEvolve routes campus landmark questions to one of 14 vision-language models and grounds answers in image evidence. Its Balanced policy answers 65.6% correctly on 192 queries at $0.122 per 1,000 VLM queries, while GPT-5.1 answers 72.9% at $3.78.",
+  "authors": [
+    "Şamil Namli",
+    "Alejandro Hernandez",
+    "Shaktik Bhattacharyya",
+    "Kausar Patherya"
+  ],
+  "collaborators": [
+    "Şamil Namli",
+    "Alejandro Hernandez",
+    "Shaktik Bhattacharyya",
+    "Selim Tekin",
+    "Ling Liu"
+  ],
+  "problem": "VLMs differ widely in price and in what they handle well. In our runs, always using GPT-5.1 cost about 62 times as much as always using Gemma 3 4B, the cheapest model, and small models did well on easy questions but fell off on hard ones such as look-alike buildings and old archive photos. Sending everything to one model either wastes money or gets hard questions wrong.",
+  "contribution": "A deterministic routing policy. Local image features and a hosted judge model, TypeSafe's Jev, describe each query: its type, its difficulty and what action it needs. A fixed policy turns that description into a model choice, and Jev never names a model. Nothing is trained by gradient: a table of past grades per model, query type and difficulty, and the action thresholds, are set on 150 validation cases and then frozen. Adding a model is one YAML entry and a benchmark rebuild. We also built two Georgia Tech test sets: 92 image-pair queries and 100 single-image queries.",
+  "pipeline": [
+    "Compute local image features in about 0.17 s: SIFT keypoints with RANSAC, color histograms, perceptual hashes and EXIF data.",
+    "Ask Jev seven typed questions about the query's type, difficulty and answerability, in about 0.15 s.",
+    "Apply ordered action rules: decline, use tools, retrieve, verify, or answer.",
+    "Pick the model that maximizes 0.60·quality − 0.25·cost − 0.15·latency, with cost and latency log-scaled, and call it through OpenRouter."
+  ],
+  "evidence": [
+    "On 192 Georgia Tech queries, Balanced (the router) answers 65.6% (126/192) correctly for $0.122 per 1,000 queries. Intelligence (always GPT-5.1) answers 72.9% (140/192) for $3.78, about 31 times the cost. Economy (always Gemma 3 4B, the cheapest model) answers 50.5% (97/192) for $0.061.",
+    "By query type, Balanced is close to Intelligence on factual retrieval (49/50 vs 50/50) and time comparison (26/42 vs 27/42), and behind it on cross-view matching (42/50 vs 47/50) and landmark identification (9/50 vs 16/50).",
+    "Costs cover VLM calls only, at OpenRouter list prices from November 2026. They leave out the Jev judge, which cost about $0.18 per 1,000 calls in a separate 53-case run, more than Balanced's own VLM cost."
+  ],
+  "limitations": "MapEvolve is a class-project prototype on one campus, from a single run, and not a benchmark claim. The 192 queries include 109 from buildings used during tuning; on the 83 held-out queries, Balanced answers 63.9% (53/83) and Intelligence 68.7% (57/83). No model in the pool does well on time comparison. The single-image labels were drafted by an AI model and still await human review, and the grade table uses GPT-5.1 as the grader, which may favor its own answers. The retrieval step also checks that a query is about a Georgia Tech landmark, so the system declines out-of-scope requests before paying for a VLM call. Evidence for that check is a small pilot: 18 Tech Tower queries against 66 campus images gave 3 matches and 15 abstentions, with no false positives.",
+  "image": {
+    "src": "/images/mapevolve/strategies.svg",
+    "alt": "Chart of accuracy against VLM cost per 1,000 queries on a log scale: Economy 50.5% at $0.061, Balanced 65.6% at $0.122, Intelligence 72.9% at $3.78"
+  },
+  "actions": [
+    {
+      "label": "code",
+      "url": "https://github.com/kpatherya/mapevolve",
+      "type": "repository"
+    },
+    {
+      "label": "demo",
+      "url": "/demos/mapevolve/index.html",
+      "type": "demo"
+    },
+    {
+      "label": "blog",
+      "url": "/2026/12/22/mapevolve-vlm-routing/index.html",
+      "type": "article"
+    }
+  ]
+}
