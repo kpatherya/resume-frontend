@@ -6,7 +6,7 @@
   "isNew": true,
   "eyebrow": "Vision-language systems",
   "headline": "Picking the right vision-language model for each campus question",
-  "summary": "On 192 campus questions, MapEvolve answered 65.6% correctly versus 72.9% for GPT-5.1, at a fraction of the vision-language model cost.",
+  "summary": "MapEvolve balances answer quality, cost and latency across 14 vision-language models. On 192 Georgia Tech queries, it answered 65.6% correctly versus 72.9% for GPT-5.1, at a fraction of the VLM cost.",
   "authors": [
     "Şamil Namli",
     "Alejandro Hernandez",
