@@ -56,6 +56,16 @@
   ],
   "news": [
     {
+      "date": "2026-12",
+      "content": [
+        { "text": "MapEvolve, my class project for routing campus questions to vision-language models (" },
+        { "text": "demo", "url": "https://kausarpatherya.com/demos/mapevolve/index.html" },
+        { "text": ", " },
+        { "text": "blog", "url": "https://kausarpatherya.com/2026/12/22/mapevolve-vlm-routing/index.html" },
+        { "text": ")." }
+      ]
+    },
+    {
       "date": "2026-11",
       "content": [
         { "text": "We posted a revised Flash-Fusion preprint on " },
@@ -76,7 +86,7 @@
     {
       "date": "2026-09",
       "content": [
-        { "text": "I gave a talk at the DSA meeting on Flash-Fusion, focusing on how it reuses query plans to answer questions about sensor data faster (" },
+        { "text": "I gave a talk at the Georgia Tech Database Group on Flash-Fusion (" },
         { "text": "Slides", "url": "https://tinyurl.com/kausar-dsa-preso-f26" },
         { "text": ")." }
       ]
@@ -100,9 +110,9 @@
       "content": [
         { "text": "I presented " },
         { "text": "Agents on the Edge", "emphasis": true },
-        { "text": ", joint work with Francisco Romero on real-time analysis across edge devices and the cloud, at " },
+        { "text": " with Francisco Romero at " },
         { "text": "NE Agents Day", "url": "https://ne-agents-day.github.io/#cfp" },
-        { "text": " in New York (" },
+        { "text": " (" },
         { "text": "Abstract", "url": "https://tinyurl.com/kausar-ne-agents-abstract" },
         { "text": ", " },
         { "text": "Poster", "url": "https://tinyurl.com/kausar-ne-agents-poster" },
