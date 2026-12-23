@@ -5,7 +5,7 @@
 <text x="20" y="30" font-size="14" font-weight="700" fill="#666666">ONLINE, PER QUERY</text>
 <rect x="20.0" y="48" width="158" height="118" rx="6" fill="#f5f7fa" stroke="#c9d2dc"/>
 <text x="32.0" y="76" font-size="16" font-weight="700" fill="#191919">1 · Local features</text>
-<text x="32.0" y="102" font-size="13" fill="#666666">SIFT + RANSAC, colour</text>
+<text x="32.0" y="102" font-size="13" fill="#666666">SIFT + RANSAC, color</text>
 <text x="32.0" y="122" font-size="13" fill="#666666">histogram, dHash,</text>
 <text x="32.0" y="142" font-size="13" fill="#666666">EXIF · about 0.17 s</text>
 <line x1="181.0" y1="107.0" x2="192.5" y2="107.0" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>

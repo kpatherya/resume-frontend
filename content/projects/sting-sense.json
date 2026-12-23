@@ -5,7 +5,7 @@
   "title": "Sting-Sense",
   "eyebrow": "Transportation sensing",
   "headline": "Low-cost natural-language queries over bus fleet telemetry",
-  "summary": "Sting-Sense is an edge-cloud system for asking natural-language questions about bus telemetry. The edge summarizes sensor readings before sending them, and the cloud clusters driving behavior and builds compact LLM prompts. On a university bus fleet, it cuts latency by 95% and token usage and cost by 98% compared with sending raw data to an LLM.",
+  "summary": "Sting-Sense turns bus telemetry into natural-language answers using an edge-cloud system. It summarizes sensor readings on the edge, clusters driving behavior in the cloud, and builds compact prompts. On a university fleet, it reduces latency by 95% and tokens and cost by 98%.",
   "authors": [
     "Kausar Patherya",
     "Yu Wang",

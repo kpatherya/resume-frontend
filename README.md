@@ -34,6 +34,10 @@ python3 tools/build_manifest.py    # add --check to validate without writing
 cd public && python3 -m http.server 8765
 ```
 
+For emphasis on a project detail page, wrap text in `**` in the `problem`,
+`contribution`, `pipeline`, `evidence`, or `limitations` fields. The summary
+is plain text because it also appears on the homepage and in page metadata.
+
 `.github/workflows/validate.yml` runs on every `kausar/**` push and every PR into
 `main`. It validates the manifest sources and fails a revision branch that edits
 another project's file. Merging the PR triggers `Upload Website`, which rebuilds

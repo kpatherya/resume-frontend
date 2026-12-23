@@ -5,8 +5,7 @@ date: 2026-12-22 12:00:00 -0500
 description: picking one vision-language model per question about Georgia Tech landmarks
 excerpt: MapEvolve picks one vision-language model for each question about a Georgia Tech landmark. On 192 campus queries, it answers 65.6% correctly for about 3% of the VLM cost of always calling GPT-5.1, which answers 72.9%.
 ---
-*Special thanks to Selim Tekin and Ling Liu, instructors of CS6220, to TypeSafe for access to Jev, and to the Georgia Tech archive for photos.*<br>
-*[Step-through demo](/demos/mapevolve/index.html), replayed from saved runs with no model calls*
+*Special thanks to Selim Tekin and Ling Liu, instructors of CS6220, to TypeSafe for access to Jev, and to the Georgia Tech archive for photos. Here's a [step-through demo](/demos/mapevolve/index.html), replayed from saved runs with no model calls*
 
 ### TL;DR: 90% of the accuracy for 3% of the VLM cost
 
