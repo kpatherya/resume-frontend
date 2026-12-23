@@ -58,7 +58,7 @@
     {
       "date": "2026-12",
       "content": [
-        { "text": "MapEvolve, my class project for routing campus questions to vision-language models (" },
+        { "text": "MapEvolve, a system for routing GATech campus queries to vision-language models (" },
         { "text": "demo", "url": "https://kausarpatherya.com/demos/mapevolve/index.html" },
         { "text": ", " },
         { "text": "blog", "url": "https://kausarpatherya.com/2026/12/22/mapevolve-vlm-routing/index.html" },
