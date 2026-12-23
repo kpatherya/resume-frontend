@@ -20,9 +20,25 @@ function projectAction(action, projectTitle) {
   return link;
 }
 
+function renderDetailText(container, text) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  parts.forEach((part) => {
+    if (!part) return;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      container.append(projectElement("strong", "", part.slice(2, -2)));
+    } else {
+      container.append(document.createTextNode(part));
+    }
+  });
+}
+
 function renderList(container, items, ordered = false) {
   const list = projectElement(ordered ? "ol" : "ul", "detail-list");
-  items.forEach((item) => list.append(projectElement("li", "", item)));
+  items.forEach((item) => {
+    const entry = projectElement("li");
+    renderDetailText(entry, item);
+    list.append(entry);
+  });
   container.append(list);
 }
 
@@ -42,9 +58,9 @@ function renderProject(project) {
   } else {
     collaborators.remove();
   }
-  document.querySelector("#project-problem").textContent = project.problem;
-  document.querySelector("#project-contribution").textContent = project.contribution;
-  document.querySelector("#project-limitations").textContent = project.limitations;
+  renderDetailText(document.querySelector("#project-problem"), project.problem);
+  renderDetailText(document.querySelector("#project-contribution"), project.contribution);
+  renderDetailText(document.querySelector("#project-limitations"), project.limitations);
 
   const image = document.querySelector("#project-image");
   image.src = project.image.src;
