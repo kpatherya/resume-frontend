@@ -5,8 +5,8 @@
   "title": "MapEvolve",
   "isNew": true,
   "eyebrow": "Vision-language systems",
-  "headline": "Picking the right vision-language model for each campus question",
-  "summary": "MapEvolve balances answer quality, cost and latency across 14 vision-language models. On 192 Georgia Tech queries, it answered 65.6% correctly versus 72.9% for GPT-5.1, at a fraction of the VLM cost.",
+  "headline": "Paying for the right vision-language model, one question at a time",
+  "summary": "Calling the most capable vision-language model on every question is too expensive, and the cheapest one fails on hard questions. MapEvolve reads each question first and picks a model that fits it. On 192 Georgia Tech landmark questions, it kept 90% of GPT-5.1's accuracy for about 3% of its model cost.",
   "authors": [
     "Şamil Namli",
     "Alejandro Hernandez",
@@ -20,20 +20,20 @@
     "Selim Tekin",
     "Ling Liu"
   ],
-  "problem": "Vision-language models (VLMs) vary in price and ability. Cheap models can handle easy questions but struggle with **look-alike buildings and older photos**. Using one model for every question can cost more than necessary or miss difficult cases.",
-  "contribution": "We built a **fixed routing policy** that selects among 14 VLMs. Image features and a judge model, TypeSafe's Jev, describe each question; the policy then chooses an action and a model. We set the scoring table and action thresholds on 150 validation cases, then froze them for testing. Adding a model requires a configuration entry and a benchmark rebuild, not retraining.",
+  "problem": "In our pool of 14 vision-language models (VLMs), the most accurate cost more than 60 times as much per question as the cheapest. On easy questions, the cheapest model did as well. On **hard questions, such as look-alike buildings and old photos**, it fell far behind. No single model is the right choice for every question.",
+  "contribution": "A **router with no trained weights** that picks one model per question. A small judge model, TypeSafe's Jev, describes the question, and a fixed policy decides whether to answer and which model to call. Its score table comes from 150 practice questions, so adding a model takes one configuration entry, not retraining.",
   "pipeline": [
-    "**Examine the images:** extract visual features and photo metadata.",
-    "**Describe the question:** Jev estimates its type, difficulty and whether it can be answered.",
-    "**Choose an action:** decline, use tools, retrieve, verify or answer.",
-    "**Select a model:** balance estimated answer quality, cost and latency, then call the chosen VLM."
+    "**Look at the photos:** quick image checks and photo dates.",
+    "**Describe the question:** Jev estimates its kind, its difficulty and whether the photos can answer it.",
+    "**Decide whether to answer:** decline before paying for a model call when the photos can't answer.",
+    "**Pick the model:** weigh expected quality against price and speed, then call it."
   ],
   "evidence": [
-    "**Accuracy:** On 192 Georgia Tech queries, MapEvolve answered 65.6% correctly, versus 72.9% for GPT-5.1 and 50.5% for the cheapest model, Gemma 3 4B.",
-    "**Cost:** VLM calls cost $0.122 per 1,000 queries for MapEvolve versus $3.78 for GPT-5.1. The judge adds about $0.18 per 1,000 calls, measured separately; other costs are excluded.",
-    "**Trade-off:** MapEvolve nearly matched GPT-5.1 on factual questions (49/50 vs 50/50), but lagged on landmark identification (9/50 vs 16/50)."
+    "**Accuracy:** 65.6% correct on 192 questions, against 72.9% for always calling GPT-5.1 and 50.5% for always calling the cheapest model.",
+    "**Cost:** $0.122 per 1,000 questions in model calls, against $3.78 for GPT-5.1. Counting the judge, measured in a separate run, MapEvolve is still about 12 times cheaper.",
+    "**Where it slips:** on \"Which building is this?\" questions it got 9 of 50 right, against 16 for GPT-5.1."
   ],
-  "limitations": "This is a **class-project prototype**, evaluated in one run on one campus. On 83 held-out queries, MapEvolve answered 53 correctly versus 57 for GPT-5.1. Single-image labels await human review, and GPT-5.1 graded the validation answers, potentially favoring its own responses. All strategies struggled with time comparison; the campus scope check was tested only in a small pilot. Costs use November 2026 prices and exclude retries and evaluation.",
+  "limitations": "A **class-project prototype**: one campus, one run. On 83 held-out questions, MapEvolve got 53 right and GPT-5.1 got 57. GPT-5.1 graded the practice answers and may favor its own outputs. Costs use November 2026 prices and exclude retries.",
   "image": {
     "src": "/images/mapevolve/strategies.svg",
     "alt": "Chart of accuracy against VLM cost per 1,000 queries on a log scale: Economy 50.5% at $0.061, Balanced 65.6% at $0.122, Intelligence 72.9% at $3.78"
