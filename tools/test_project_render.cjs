@@ -48,3 +48,22 @@ test("list items render emphasis", () => {
   assert.equal(list.children[0].children[0].tagName, "strong");
   assert.equal(list.children[0].children[0].textContent, "Step:");
 });
+
+test("project footer shows the month of the latest commit", () => {
+  const footer = element("div");
+  document.querySelector = (selector) => (selector === ".site-footer > div" ? footer : null);
+  context.renderProjectLastUpdated({ date: "2027-01-04T09:00:00-05:00", label: "January 2027" });
+  const line = footer.children[0];
+  assert.equal(line.className, "last-updated");
+  assert.equal(line.textContent, "Last updated ");
+  assert.equal(line.children[0].tagName, "time");
+  assert.equal(line.children[0].textContent, "January 2027");
+  assert.equal(line.children[0].dateTime, "2027-01-04T09:00:00-05:00");
+});
+
+test("project footer stays unchanged without a date", () => {
+  const footer = element("div");
+  document.querySelector = () => footer;
+  context.renderProjectLastUpdated(undefined);
+  assert.equal(footer.children.length, 0);
+});

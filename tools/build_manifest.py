@@ -18,7 +18,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -157,6 +160,41 @@ def validate_news(news: object) -> list[str]:
     return errors
 
 
+MONTHS = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
+
+
+# Months are counted in Atlanta time, so a merge made on GitHub (dated in UTC)
+# late on the last evening of a month still counts toward that month.
+SITE_TIME_ZONE = ZoneInfo("America/New_York")
+
+
+def month_label(iso_date: str) -> str:
+    """'2027-01-05T10:00:00-05:00' -> 'January 2027', counted in Atlanta time."""
+    when = datetime.fromisoformat(iso_date).astimezone(SITE_TIME_ZONE)
+    return f"{MONTHS[when.month - 1]} {when.year}"
+
+
+def last_updated(root: Path = ROOT) -> dict | None:
+    """Date of the latest commit, so the site footer can say when it last changed.
+
+    The deploy workflow builds the manifest from a fresh checkout of main, so this is
+    the month of the commit being published. Returns None outside a git checkout.
+    """
+    try:
+        iso = subprocess.run(
+            ["git", "log", "-1", "--format=%cI"],
+            cwd=root, capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    if not iso:
+        return None
+    return {"date": iso, "label": month_label(iso)}
+
+
 def build() -> tuple[dict, list[str]]:
     site = load_json(SITE_FILE)
     order = site.pop("projectOrder", None)
@@ -182,6 +220,9 @@ def build() -> tuple[dict, list[str]]:
         "news": site.get("news"),
         "projects": projects,
     }
+    updated = last_updated()
+    if updated:
+        manifest["lastUpdated"] = updated
     return manifest, errors
 
 
