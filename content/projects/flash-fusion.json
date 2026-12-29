@@ -43,11 +43,6 @@
       "type": "paper"
     },
     {
-      "label": "code",
-      "url": "https://github.com/kpatherya/flash-fusion",
-      "type": "repository"
-    },
-    {
       "label": "demo",
       "url": "https://flash-fusion.vercel.app/",
       "type": "demo"
