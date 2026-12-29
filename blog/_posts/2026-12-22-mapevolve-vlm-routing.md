@@ -5,8 +5,9 @@ date: 2026-12-22 12:00:00 -0500
 description: why a router should pick a vision-language model for each question
 excerpt: The most capable vision-language model is too expensive to call on every question, and the cheapest one fails on the hard ones. MapEvolve reads each question first and picks a model that fits it. On 192 questions about Georgia Tech landmarks, it kept 90% of GPT-5.1's accuracy for about 3% of its model cost.
 ---
-*Special thanks to Selim Tekin and Ling Liu, instructors of CS6220, to TypeSafe for access to Jev, and to the Georgia Tech archive for photos.*<br>
-*[Step-through demo](/demos/mapevolve/index.html), replayed from saved runs with no model calls*
+<div class="post-note" markdown="1">
+Special thanks to Selim Tekin and Ling Liu, instructors of CS6220, to TypeSafe for access to Jev, and to the Georgia Tech archive for photos. To see MapEvolve at work, try the [step-through demo](/demos/mapevolve/index.html), which replays saved runs without calling any models.
+</div>
 
 Picture a campus app for Georgia Tech. One visitor points their phone at a building and asks, *"Which building is this?"* Another holds up an archive photo next to today's view and asks what changed. A third wants to know whether a caption saying the Kendeda Building "opened in 2021" is right.
 
@@ -96,5 +97,4 @@ Routing among text-only language models is well studied, from cascades like [Fru
 ### References
 
 1. Deck from the MapEvolve final presentation, December 2026: judge comparison and best-in-hindsight mix on a separate set of 53 cases (41 world landmarks, 12 Georgia Tech), mean judge score 0–4.
-
-The 192-question results come from the [results report](https://github.com/kpatherya/mapevolve/blob/benchmarking-factual-landmarking/reports/mapevolve-aligned-binary-results.html) in the MapEvolve repository. Model prices are OpenRouter list prices from November 2026.
+2. The 192-question results come from the [results report](https://github.com/kpatherya/mapevolve/blob/benchmarking-factual-landmarking/reports/mapevolve-aligned-binary-results.html) in the MapEvolve repository. Model prices are OpenRouter list prices from November 2026.
