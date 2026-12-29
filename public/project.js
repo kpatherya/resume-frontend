@@ -82,6 +82,17 @@ function renderMissingProject() {
   );
 }
 
+// Same footer line as the homepage: the month of the latest commit to main.
+function renderProjectLastUpdated(lastUpdated) {
+  const footer = document.querySelector(".site-footer > div") ?? document.querySelector(".site-footer");
+  if (!footer || !lastUpdated?.label) return;
+  const line = projectElement("p", "last-updated", "Last updated ");
+  const time = projectElement("time", "", lastUpdated.label);
+  if (lastUpdated.date) time.dateTime = lastUpdated.date;
+  line.append(time);
+  footer.append(line);
+}
+
 async function initializeProject() {
   const slug = document.body.dataset.project;
 
@@ -89,6 +100,7 @@ async function initializeProject() {
     const response = await fetch(PROJECT_MANIFEST_URL);
     if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
     const manifest = await response.json();
+    renderProjectLastUpdated(manifest.lastUpdated);
     const project = manifest.projects.find((candidate) => candidate.slug === slug);
     if (!project) return renderMissingProject();
     renderProject(project);
