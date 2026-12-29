@@ -215,6 +215,16 @@ function renderProjects(projects) {
   });
 }
 
+// The manifest's lastUpdated comes from the latest commit (tools/build_manifest.py),
+// so the footer moves on by itself whenever main is pushed.
+function renderLastUpdated(lastUpdated, slot) {
+  if (!slot || !lastUpdated?.label) return;
+  const time = createElement("time", "", lastUpdated.label);
+  if (lastUpdated.date) time.dateTime = lastUpdated.date;
+  slot.replaceChildren("Last updated ", time);
+  slot.hidden = false;
+}
+
 function renderLoadError() {
   document.querySelector("#hero-heading").replaceChildren(
     createElement("p", "load-error", "The profile could not be loaded. Please refresh the page."),
@@ -235,6 +245,7 @@ async function initializePortfolio() {
     renderThemes(manifest.researchThemes);
     renderNews(manifest.news);
     renderProjects(manifest.projects);
+    renderLastUpdated(manifest.lastUpdated, document.querySelector("#last-updated"));
   } catch (error) {
     console.error(error);
     renderLoadError();

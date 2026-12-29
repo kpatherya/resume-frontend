@@ -1,6 +1,10 @@
 import unittest
 
-from build_manifest import validate_bio, validate_news, validate_page_url
+import subprocess
+import tempfile
+from pathlib import Path
+
+from build_manifest import last_updated, month_label, validate_bio, validate_news, validate_page_url
 
 
 class ValidateBioTests(unittest.TestCase):
@@ -70,6 +74,37 @@ class ValidatePageUrlTests(unittest.TestCase):
     def test_invalid_page_urls_are_reported(self):
         for url in ("/projects/demo/index.html", "javascript:alert(1)", "https://example.com/a b", "", None):
             self.assertEqual(len(validate_page_url({"pageUrl": url}, "demo.json")), 1, url)
+
+
+class LastUpdatedTests(unittest.TestCase):
+    def test_month_label_uses_the_commit_month(self):
+        self.assertEqual(month_label("2026-12-29T04:40:00-05:00"), "December 2026")
+        self.assertEqual(month_label("2027-01-05T10:00:00-05:00"), "January 2027")
+        # Late on Jan 31 in Atlanta is still January, even when the commit is dated in UTC.
+        self.assertEqual(month_label("2027-01-31T23:30:00-05:00"), "January 2027")
+        self.assertEqual(month_label("2027-02-01T03:00:00+00:00"), "January 2027")
+
+    def test_last_updated_follows_the_latest_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args, date=None):
+                env = {"GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date} if date else {}
+                subprocess.run(
+                    ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                    cwd=tmp, check=True, capture_output=True,
+                    env={**__import__("os").environ, **env},
+                )
+            git("init", "-q")
+            Path(tmp, "a.txt").write_text("one")
+            git("add", "a.txt")
+            git("commit", "-q", "-m", "first", date="2026-12-29T10:00:00-05:00")
+            self.assertEqual(last_updated(Path(tmp))["label"], "December 2026")
+            Path(tmp, "a.txt").write_text("two")
+            git("commit", "-q", "-am", "second", date="2027-01-04T09:00:00-05:00")
+            self.assertEqual(last_updated(Path(tmp))["label"], "January 2027")
+
+    def test_last_updated_is_none_outside_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(last_updated(Path(tmp)))
 
 
 if __name__ == "__main__":
